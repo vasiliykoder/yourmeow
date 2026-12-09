@@ -5,7 +5,8 @@
 #   curl -fsSL .../install.sh | sh -s -- v3.0.1
 #   PREFIX=/usr/local sh install.sh
 #
-# On Windows use the zip from the releases page instead.
+# On Windows use the zip from the releases page instead. macOS has no prebuilt
+# archive yet; build it with `cargo build --locked --release`.
 set -eu
 
 repo="vasiliykoder/yourmeow"

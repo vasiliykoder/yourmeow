@@ -8,7 +8,8 @@ first release of the `yourmeow` fork, based on meow `3.0.0-stable` (`28aead9`).
 
 - GitHub Actions release workflow: builds Linux x86_64, Linux arm64 (musl, static) and Windows
   x86_64 binaries and attaches them to the GitHub release. macOS builds from source for now.
-- iOS SDKs 10.0, 10.1 and 10.2 in `yourmeow sdk` (pinned to `GrowtopiaJaw/iPhoneOS-SDK`).
+- iOS SDKs 10.0, 10.1 and 10.2 in `yourmeow sdk` (pinned to `GrowtopiaJaw/iPhoneOS-SDK`;
+  these are the unpatched Apple SDKs, 10.3 remains the patched `theos/sdks` build).
 - `yourmeow ios` lists every minor release from 2.0 to 12.4, including 10.0–10.3, plus 13.0–18.0
   and 26.0.
 - `SHA256SUMS` for every release asset.

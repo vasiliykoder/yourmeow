@@ -24,9 +24,10 @@ an sdk goes to `$THEOS/sdks`, or `theos/sdks` in the tools directory (`$MEOW_TOO
 | 2.0 to 3.2, 8.1, 9.0 to 9.2, 12.0, 12.2 | [qianjigui/iOS-sdks](https://github.com/qianjigui/iOS-sdks) | archive |
 | 3.1, 3.1.2, 4.0 to 4.2, 5.0, 6.0, 7.0, 7.1 | qianjigui/iOS-sdks | archive cut into pieces, each piece is hashed |
 | 4.3, 5.1, 6.1 | [EachAndOther/Legacy-iOS-SDKs](https://github.com/EachAndOther/Legacy-iOS-SDKs) | git, only that directory is fetched |
+| 10.0, 10.1, 10.2 | [GrowtopiaJaw/iPhoneOS-SDK](https://github.com/GrowtopiaJaw/iPhoneOS-SDK) | archive |
 | 9.3, 10.3, 11.4, 12.4, 13.7, 14.5, 15.6, 16.5 | [theos/sdks](https://github.com/theos/sdks) | git, only that directory is fetched |
 
-the theos sdks are patched: apple removed private symbols from the sdk with ios 9.3, theos puts them back. the rest are the sdks of the xcode installs as they are, meow adds no patches. there is no sdk for 8.0, 8.2 to 8.4, 10.0 to 10.2 and 11.0 to 11.3, no source has them.
+the theos sdks are patched: apple removed private symbols from the sdk with ios 9.3, theos puts them back. the rest are the sdks of the xcode installs as they are, meow adds no patches. that includes 10.0 to 10.2, so use 10.3 when a tweak needs the private symbols. there is no sdk for 8.0, 8.2 to 8.4 and 11.0 to 11.3, no source has them.
 
 curl, tar or unzip, and git are host tools. a git source needs a unix host, it is copied with `cp -a`.
 

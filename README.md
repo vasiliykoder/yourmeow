@@ -102,6 +102,8 @@ Windows x86_64; macOS and Termux users build from source with `cargo build --loc
 - GitHub Actions builds Linux x86_64, Linux arm64 and Windows x86_64 binaries on every `v*` tag
   and attaches them to the release.
 - `SHA256SUMS` and a checksum-verifying [`install.sh`](install.sh).
+- the `sdk` manifest now covers iOS 10.0 through 10.3 (10.0–10.2 are the unpatched Apple SDKs;
+  10.3 stays the patched `theos/sdks` build).
 - a `yourmeow` command name, with a `meow` alias in every unix archive and in the Windows zip.
 - CI runs `cargo test --locked` and a release build on every push to `main` and every pull request.
 
