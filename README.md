@@ -65,8 +65,13 @@ chmod +x yourmeow-v3.0.2-linux-x86_64.AppImage
 ```
 
 once installed, `yourmeow update` replaces the running binary with the latest release after
-checking it against `SHA256SUMS` (`--check` only reports, `--version` pins a tag, `--to` writes
-somewhere else):
+checking it against `SHA256SUMS`:
+
+```sh
+yourmeow update --check                         # only report
+yourmeow update                                 # install the latest release
+yourmeow update --version v3.0.2 --to /tmp/yourmeow   # pin a tag, write elsewhere
+```
 
 ## use
 
