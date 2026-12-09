@@ -1,5 +1,22 @@
 # Changelog
 
+## [3.0.2] - 2026-12-09
+
+### Added
+
+- Linux AppImages: `yourmeow` for x86_64 and arm64, and `yourmeow-gui` (the desktop shell) for
+  x86_64. They are self-contained and need no install, only `chmod +x`.
+- `yourmeow update [--check] [--version V] [--to FILE]`: downloads the latest release for the host,
+  checks the archive against the published `SHA256SUMS` and swaps the running binary. macOS points
+  at a source build, Windows leaves the new executable next to the old one.
+- the release workflow now builds and attaches the AppImages alongside the archives.
+
+### Changed
+
+- version bumped to 3.0.2; `--version` prints `yourmeow v3.0.2 (meow-compatible)`.
+- the desktop shell prints `yourmeow-gui v3.0.2` for `--version`.
+- `SHA256SUMS` now also covers the `.AppImage` assets.
+
 ## [3.0.1] - 2026-12-09
 
 first release of the `yourmeow` fork, based on meow `3.0.0-stable` (`28aead9`).
@@ -13,7 +30,7 @@ first release of the `yourmeow` fork, based on meow `3.0.0-stable` (`28aead9`).
 - `yourmeow ios` lists every minor release from 2.0 to 12.4, including 10.0–10.3, plus 13.0–18.0
   and 26.0.
 - `SHA256SUMS` for every release asset.
-- `install.sh` for Linux and macOS: resolves the latest release, verifies the checksum and installs
+- `install.sh` for Linux: resolves the latest release, verifies the checksum and installs
   `yourmeow` plus the `meow` alias into `~/.local/bin` (configurable with `PREFIX`).
 - CI workflow running `cargo test --locked` and a release build on pushes and pull requests.
 

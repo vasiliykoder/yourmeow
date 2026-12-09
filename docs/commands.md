@@ -31,6 +31,10 @@ meow [-C dir] [-f file] [-V] <command> [args]
 
 - `sdk [VERSION|all]... [--to DIR] [--cache DIR] [--force]`: list the ios sdks, or download the named ones, see [sdk](sdk.md)
 
+## update
+
+- `update [--check] [--version V] [--repo OWNER/NAME] [--to FILE] [--force]`: download the latest release for this host, verify it against `SHA256SUMS` and replace the running `yourmeow`. `--check` only reports, `--version` pins a tag, `--to` writes the binary elsewhere. Linux has prebuilt archives, Windows downloads the zip and leaves `.yourmeow.new.exe` next to the old program, and macOS asks for a source build.
+
 ## new and migrate
 
 - `new [TEMPLATE NAME] [--id ID] [--maintainer WHO] [--dir DIR]`: list the templates, or write a project from one, see [new](new.md)

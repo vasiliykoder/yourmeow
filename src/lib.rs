@@ -16,4 +16,4 @@ pub use build::{cache, depfile, plan, sched, state};
 pub use media::{image, imgjob, png, svg};
 pub use package::{deflate, md5, pack, sha, tar, zip};
 pub use project::{config, ios, kinds, new};
-pub use tools::{fetch, install, macho, sdkget, sdkthin, setup, toolchain};
+pub use tools::{fetch, install, macho, sdkget, sdkthin, setup, toolchain, update};

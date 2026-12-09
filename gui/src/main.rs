@@ -53,7 +53,7 @@ fn main() -> eframe::Result {
         std::process::exit(if answered { 0 } else { 1 });
     }
     if matches!(args.as_slice(), [flag] if flag == "-V" || flag == "--version") {
-        println!("meow v{}", meow::VERSION);
+        println!("yourmeow-gui v{}", meow::VERSION);
         return Ok(());
     }
     if args.iter().any(|a| a == "-h" || a == "--help") {

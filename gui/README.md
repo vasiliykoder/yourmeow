@@ -2,6 +2,8 @@
 
 graphical shell for meow, written in rust with egui. it links the `meow` library, so a build here runs the same planner, scheduler and object cache as the command line.
 
+this fork attaches a ready-to-run `yourmeow-gui-vX.Y.Z-linux-x86_64.AppImage` to every release, so the shell can be opened without a rust toolchain: `chmod +x` it and run it. the sections below describe building from source.
+
 ## build
 
 ```bash

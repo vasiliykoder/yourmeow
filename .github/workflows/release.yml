@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag to publish (for example v3.0.1)."
+        description: "Tag to publish (for example v3.0.2)."
         required: true
         type: string
 
@@ -71,9 +71,56 @@ jobs:
           path: dist/*.zip
           if-no-files-found: error
 
+  appimage:
+    name: AppImage (Linux)
+    runs-on: ubuntu-22.04
+    needs: [linux]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: GUI build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev \
+            libgl1-mesa-dev libfontconfig1-dev libfreetype-dev pkg-config
+      - name: Collect the command line binaries
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-x86_64
+          path: dl/linux-x86_64
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-aarch64
+          path: dl/linux-aarch64
+      - name: Unpack the command line binaries
+        run: |
+          mkdir -p bin/x86_64 bin/aarch64
+          tar -xzf dl/linux-x86_64/*.tar.gz -C bin/x86_64 --strip-components=1
+          tar -xzf dl/linux-aarch64/*.tar.gz -C bin/aarch64 --strip-components=1
+      - name: Build the desktop shell
+        run: cargo build --locked --release --manifest-path gui/Cargo.toml
+      - name: Fetch appimagetool
+        run: |
+          curl -fsSL -o appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+      - name: Package the AppImages
+        env:
+          APPIMAGETOOL: ${{ github.workspace }}/appimagetool
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          sh scripts/package-appimage.sh bin/x86_64/yourmeow cli "$TAG" x86_64
+          sh scripts/package-appimage.sh bin/aarch64/yourmeow cli "$TAG" aarch64
+          sh scripts/package-appimage.sh gui/target/release/meow gui "$TAG" x86_64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: appimage
+          path: dist/*.AppImage
+          if-no-files-found: error
+
   release:
     name: Publish release
-    needs: [linux, windows]
+    needs: [linux, windows, appimage]
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -84,7 +131,7 @@ jobs:
       - name: Checksums
         run: |
           cd dist
-          sha256sum *.tar.gz *.zip > SHA256SUMS
+          sha256sum *.tar.gz *.zip *.AppImage > SHA256SUMS
           cat SHA256SUMS
       - name: Publish
         env:

@@ -19,10 +19,14 @@ prebuilt binaries are attached to every [release](https://github.com/vasiliykode
 | --- | --- |
 | Linux x86_64 (static) | `yourmeow-vX.Y.Z-linux-x86_64.tar.gz` |
 | Linux arm64 (static) | `yourmeow-vX.Y.Z-linux-aarch64.tar.gz` |
+| Linux x86_64 (AppImage) | `yourmeow-vX.Y.Z-linux-x86_64.AppImage` |
+| Linux arm64 (AppImage) | `yourmeow-vX.Y.Z-linux-aarch64.AppImage` |
+| Linux x86_64 desktop shell (AppImage) | `yourmeow-gui-vX.Y.Z-linux-x86_64.AppImage` |
 | Windows x86_64 | `yourmeow-vX.Y.Z-windows-x86_64.zip` |
 
 macOS has no prebuilt archive yet; [build it from source](#build-from-source) with
-`cargo build --locked --release`.
+`cargo build --locked --release`. the AppImages need no install: make them executable and run
+them, and they unpack themselves into a temporary folder.
 
 each archive contains `yourmeow`, a `meow` compatibility alias on unix, `LICENSE` and this readme.
 `SHA256SUMS` covers every asset.
@@ -39,18 +43,30 @@ the installer puts `yourmeow` and the `meow` alias into `~/.local/bin`. use
 `PREFIX=/usr/local sh install.sh` for a system-wide install, or pass a tag to pin a version:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/vasiliykoder/yourmeow/main/install.sh | sh -s -- v3.0.1
+curl -fsSL https://raw.githubusercontent.com/vasiliykoder/yourmeow/main/install.sh | sh -s -- v3.0.2
 ```
 
 manual install:
 
 ```sh
-tar -xzf yourmeow-v3.0.1-linux-x86_64.tar.gz
-install -m 0755 yourmeow-v3.0.1-linux-x86_64/yourmeow ~/.local/bin/yourmeow
+tar -xzf yourmeow-v3.0.2-linux-x86_64.tar.gz
+install -m 0755 yourmeow-v3.0.2-linux-x86_64/yourmeow ~/.local/bin/yourmeow
 ```
 
 Windows: unpack the zip and put `yourmeow.exe` somewhere on `PATH`. the zip also contains
 `meow.exe` for scripts that still call the upstream name.
+
+the Linux AppImages are self-contained; the desktop shell ships the same editor as `gui/`:
+
+```sh
+chmod +x yourmeow-v3.0.2-linux-x86_64.AppImage
+./yourmeow-v3.0.2-linux-x86_64.AppImage --version
+./yourmeow-gui-v3.0.2-linux-x86_64.AppImage        # open the editor
+```
+
+once installed, `yourmeow update` replaces the running binary with the latest release after
+checking it against `SHA256SUMS` (`--check` only reports, `--version` pins a tag, `--to` writes
+somewhere else):
 
 ## use
 
@@ -63,6 +79,7 @@ yourmeow build app --slice arm64        # one slice of a target
 yourmeow build                          # the names of `default` in meow.toml
 yourmeow test                           # host tests
 yourmeow why app-fat                    # why each stale step is stale
+yourmeow update --check                 # is there a newer release?
 ```
 
 config files are still called `meow.toml` and the environment variables are still `MEOW_*`, so
@@ -101,6 +118,10 @@ Windows x86_64; macOS and Termux users build from source with `cargo build --loc
 
 - GitHub Actions builds Linux x86_64, Linux arm64 and Windows x86_64 binaries on every `v*` tag
   and attaches them to the release.
+- self-contained Linux AppImages for the command line tool (x86_64 and arm64) and for the desktop
+  shell (x86_64), so nothing needs to be installed.
+- `yourmeow update` downloads the latest release, checks it against `SHA256SUMS` and swaps the
+  running binary, with `--check`, `--version` and `--to` for the other cases.
 - `SHA256SUMS` and a checksum-verifying [`install.sh`](install.sh).
 - the `sdk` manifest now covers iOS 10.0 through 10.3 (10.0–10.2 are the unpatched Apple SDKs;
   10.3 stays the patched `theos/sdks` build).

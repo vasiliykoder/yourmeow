@@ -2,11 +2,12 @@
 # Install a prebuilt yourmeow release.
 #
 #   curl -fsSL https://raw.githubusercontent.com/vasiliykoder/yourmeow/main/install.sh | sh
-#   curl -fsSL .../install.sh | sh -s -- v3.0.1
+#   curl -fsSL .../install.sh | sh -s -- v3.0.2
 #   PREFIX=/usr/local sh install.sh
 #
-# On Windows use the zip from the releases page instead. macOS has no prebuilt
-# archive yet; build it with `cargo build --locked --release`.
+# there is also a self-contained .AppImage on the releases page, and
+# `yourmeow update` refreshes an installed copy. On Windows use the zip. macOS
+# has no prebuilt archive yet; build it with `cargo build --locked --release`.
 set -eu
 
 repo="vasiliykoder/yourmeow"

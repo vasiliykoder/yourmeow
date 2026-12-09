@@ -1,5 +1,5 @@
 use meow::config::{self, err, find_config, Error, Result};
-use meow::{cache, fetch, imgjob, install, ios, kinds, logos, macho, migrate, new, pack, plan, plist, sched, sdkget, sdkthin, setup, state, toolchain, ui};
+use meow::{cache, fetch, imgjob, install, ios, kinds, logos, macho, migrate, new, pack, plan, plist, sched, sdkget, sdkthin, setup, state, toolchain, ui, update};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -31,6 +31,7 @@ commands:
                                                check every slice of FILE is signed
   setup [COMPONENT|all]... [--to DIR] [--xcode P]   no component lists them, else install the toolchain, headers, sdks, rust, go and swift
   sdk [VERSION|all]... [--to DIR] [--force]    no version lists the ios sdks, a version downloads it into $THEOS/sdks
+  update [--check] [--version V] [--to FILE]   update yourmeow from the latest GitHub release, checked against SHA256SUMS
   migrate [DIR|PROJECT.xcodeproj] [options]     generate a manifest from theos or an xcode ios app
   new [TEMPLATE NAME] [--id ID] [--dir DIR]    no template lists them, else write a new project from one
   plist [--to xml|binary|json] [options] FILE...   convert property lists, --get PATH FILE prints a value
@@ -136,6 +137,7 @@ fn run_tool_command(args: &[String]) -> Option<Result<()>> {
         "verify-macho" => Some(run_verify_macho(rest)),
         "setup" => Some(setup::parse_args(rest).and_then(|spec| setup::run(&spec)).map_err(Error)),
         "sdk" => Some(sdkget::parse_args(rest).and_then(|spec| sdkget::run(&spec)).map_err(Error)),
+        "update" => Some(update::parse_args(rest).and_then(|spec| update::run(&spec)).map_err(Error)),
         "migrate" => Some(migrate::parse_args(rest).and_then(|spec| migrate::run(&spec)).map_err(Error)),
         "new" => Some(new::parse_args(rest).and_then(|spec| match spec {
             Some(s) => new::run(&s),
