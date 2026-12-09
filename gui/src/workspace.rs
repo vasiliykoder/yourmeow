@@ -219,7 +219,7 @@ impl App {
             if self.rail_button(ui, Icon::Settings, &tip, self.show_settings).0.clicked() {
                 self.show_settings = !self.show_settings;
             }
-            if self.rail_button(ui, Icon::Info, tr("About meow"), self.show_about).0.clicked() {
+            if self.rail_button(ui, Icon::Info, tr("About yourmeow"), self.show_about).0.clicked() {
                 self.show_about = !self.show_about;
             }
         });
@@ -279,6 +279,8 @@ impl App {
                 }
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.label(RichText::new(format!("yourmeow {}", meow::VERSION)).size(size).color(p.faint));
+                ui.add_space(10.0);
                 if let Some(doc) = self.work.docs.get(self.work.active) {
                     // the viewer has no cursor and no language
                     if doc.preview.is_none() {

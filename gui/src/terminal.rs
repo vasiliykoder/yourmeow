@@ -343,7 +343,7 @@ impl Drop for Terminal {
         // a shell that is already gone has nothing to kill, any other failure is worth a line
         if matches!(self.child.try_wait(), Ok(None)) {
             if let Err(e) = self.child.kill() {
-                eprintln!("meow: could not stop the shell: {}", e);
+                eprintln!("yourmeow: could not stop the shell: {}", e);
             }
         }
     }

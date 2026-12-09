@@ -206,13 +206,22 @@ impl App {
         welcome_card(p, margin).show(ui, |ui| {
             ui.set_width((width - 2.0 * f32::from(margin) - 2.0).max(0.0));
             ui.horizontal(|ui| {
-                let (rect, _) = ui.allocate_exact_size(vec2(64.0, 64.0), Sense::hover());
+                let (rect, _) = ui.allocate_exact_size(vec2(62.0, 62.0), Sense::hover());
                 let uv = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
                 ui.painter().image(self.langs.app_large(), rect, uv, Color32::WHITE);
-                ui.add_space(5.0);
-                ui.label(RichText::new("meow").size(36.0).strong().color(p.text));
+                ui.add_space(7.0);
+                ui.vertical(|ui| {
+                    ui.spacing_mut().item_spacing.y = 1.0;
+                    ui.horizontal(|ui| {
+                        ui.label(RichText::new("yourmeow").size(35.0).strong().color(p.text));
+                        let (pill, _) = ui.allocate_exact_size(vec2(42.0, 19.0), Sense::hover());
+                        ui.painter().rect_filled(pill, CornerRadius::same(9), p.accent_soft);
+                        ui.painter().text(pill.center(), egui::Align2::CENTER_CENTER, "FORK", FontId::proportional(9.5), p.accent);
+                    });
+                    ui.label(RichText::new("build legacy ios, one slice at a time").size(12.0).color(p.dim));
+                });
             });
-            ui.add_space(22.0);
+            ui.add_space(20.0);
             let open = ui.add_sized([ui.available_width(), 43.0],
                 egui::Button::new(RichText::new(tr("Open Project…")).color(p.on_accent))
                     .fill(p.accent).corner_radius(if p.xcode { 6 } else { 10 }));
@@ -235,6 +244,18 @@ impl App {
                 ui.add_space(6.0);
                 ui.label(RichText::new(error).size(12.0).color(p.error));
             }
+            ui.add_space(10.0);
+            ui.separator();
+            ui.add_space(3.0);
+            ui.style_mut().visuals.hyperlink_color = p.accent;
+            ui.horizontal_wrapped(|ui| {
+                ui.spacing_mut().item_spacing.x = 4.0;
+                ui.label(RichText::new("maintained by").size(11.0).color(p.dim));
+                ui.hyperlink_to(RichText::new("vasiliykoder").size(11.0), "https://github.com/vasiliykoder");
+                ui.label(RichText::new("\u{b7} upstream").size(11.0).color(p.dim));
+                ui.hyperlink_to(RichText::new("meow by sqmrak").size(11.0), "https://github.com/sqmrak/meow");
+            });
+            ui.hyperlink_to(RichText::new("github.com/vasiliykoder/yourmeow").size(11.0), "https://github.com/vasiliykoder/yourmeow");
         });
     }
 

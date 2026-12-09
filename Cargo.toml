@@ -1,6 +1,6 @@
 [package]
 name = "meow"
-version = "3.0.2"
+version = "3.0.3"
 edition = "2021"
 description = "parallel incremental build tool for the legacy ios projects"
 license-file = "LICENSE"

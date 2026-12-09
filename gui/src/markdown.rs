@@ -537,7 +537,7 @@ fn fetch(url: &str) -> Result<Vec<u8>, String> {
     }
     let out = Command::new("curl")
         .args(["--silent", "--show-error", "--fail", "--location", "--max-redirs", "5", "--proto", "=https,http", "--proto-redir", "=https"])
-        .args(["--max-time", "20", "--max-filesize", &MAX_REMOTE_BYTES.to_string(), "--user-agent", "meow", "--url", url])
+        .args(["--max-time", "20", "--max-filesize", &MAX_REMOTE_BYTES.to_string(), "--user-agent", "yourmeow", "--url", url])
         .output()
         .map_err(|e| format!("cannot run curl: {}", e))?;
     if !out.status.success() {

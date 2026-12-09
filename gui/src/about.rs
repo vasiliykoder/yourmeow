@@ -8,7 +8,9 @@ use crate::theme::Palette;
 use crate::widgets;
 use eframe::egui::{self, vec2, Align, CornerRadius, Id, Layout, Rect, RichText, Sense, Ui};
 
-const REPO: &str = "https://github.com/sqmrak/meow";
+const REPO: &str = "https://github.com/vasiliykoder/yourmeow";
+const UPSTREAM: &str = "https://github.com/sqmrak/meow";
+const MAINTAINER: &str = "https://github.com/vasiliykoder";
 const TAGLINE: &str = "parallel incremental build tool for legacy ios projects";
 
 fn system() -> String {
@@ -32,20 +34,24 @@ fn sections() -> Vec<(&'static str, Vec<Line>)> {
         (
             tr("Build"),
             vec![
-                line(Icon::Tag, "meow", meow::VERSION),
+                line(Icon::Tag, "yourmeow", meow::VERSION),
                 line(Icon::Computer, tr("Host"), system()),
                 line(Icon::Memory, tr("Slices"), "armv6 \u{b7} armv7 \u{b7} arm64 \u{b7} arm64e"),
-                line(Icon::Package, tr("Packages"), tr("deb and ipa, written by meow")),
+                line(Icon::Package, tr("Packages"), tr("deb and ipa, written by yourmeow")),
             ],
         ),
         (
             tr("Links"),
-            vec![Line { icon: Icon::Code, title: "GitHub", value: "github.com/sqmrak/meow".into(), link: Some(REPO) }],
+            vec![
+                Line { icon: Icon::Code, title: tr("Source"), value: "github.com/vasiliykoder/yourmeow".into(), link: Some(REPO) },
+                Line { icon: Icon::Code, title: tr("Upstream meow"), value: "github.com/sqmrak/meow".into(), link: Some(UPSTREAM) },
+            ],
         ),
         (
             tr("Credits"),
             vec![
-                line(Icon::Person, tr("Developer"), "sqmrak"),
+                Line { icon: Icon::Person, title: tr("Fork maintainer"), value: "vasiliykoder".into(), link: Some(MAINTAINER) },
+                Line { icon: Icon::Person, title: tr("Upstream author"), value: "sqmrak".into(), link: Some(UPSTREAM) },
                 line(Icon::Palette, tr("Icons"), "Google Material Icons, Apache 2.0"),
                 line(Icon::Article, tr("Font"), "Rubik, SIL Open Font License 1.1"),
             ],
@@ -66,7 +72,7 @@ impl App {
         if !self.show_about {
             return;
         }
-        let id = Id::new("meow-about");
+        let id = Id::new("yourmeow-about");
         let mut open_link = None;
         let modal = crate::overlay::show(ctx, id, 24, |ui| {
             let p = Palette::of(ui);
@@ -75,8 +81,11 @@ impl App {
                 let (icon, _) = ui.allocate_exact_size(vec2(88.0, 88.0), Sense::hover());
                 ui.painter().image(self.langs.app_large(), icon, Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), egui::Color32::WHITE);
                 ui.add_space(10.0);
-                ui.label(RichText::new("meow").size(30.0).strong());
+                ui.label(RichText::new("yourmeow").size(30.0).strong());
                 ui.label(RichText::new(TAGLINE).size(12.5).color(p.dim));
+                ui.add_space(4.0);
+                ui.style_mut().visuals.hyperlink_color = p.accent;
+                ui.hyperlink_to(RichText::new(tr("fork maintained by vasiliykoder")).size(11.5), MAINTAINER);
                 ui.add_space(12.0);
                 ui.horizontal(|ui| {
                     let w = (ui.available_width() - 10.0) / 2.0;

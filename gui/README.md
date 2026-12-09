@@ -86,7 +86,7 @@ opens without focus and ignores keyboard and mouse input. this mode requires a d
 set `MEOW_GUI_SHOT_STEPS` to a comma-separated list. use `compact` for a 760 × 480 window,
 `build` to build before capture, `plan` or `issues` to select a navigator, `terminal` for
 a sample terminal session, and `markdown` to preview the active Markdown file. `welcome`
-captures the welcome screen. settings pages use `settings`, `settings-general`,
+captures the welcome screen and `about` opens the About dialog. settings pages use `settings`, `settings-general`,
 `settings-editor`, `settings-fonts`, `settings-keys`, `settings-terminal`, `settings-build`,
 `settings-env` or `settings-brighton`.
 

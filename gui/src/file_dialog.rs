@@ -80,8 +80,8 @@ pub fn reveal(path: &Path) -> Result<(), String> {
     std::thread::spawn(move || {
         match child.wait() {
             Ok(status) if status.success() => {}
-            Ok(status) => eprintln!("meow: file manager for {} exited with {status}", directory.display()),
-            Err(error) => eprintln!("meow: file manager for {}: {error}", directory.display()),
+            Ok(status) => eprintln!("yourmeow: file manager for {} exited with {status}", directory.display()),
+            Err(error) => eprintln!("yourmeow: file manager for {}: {error}", directory.display()),
         }
     });
     Ok(())

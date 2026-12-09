@@ -16,6 +16,7 @@ commands:
   pack --out F.deb ...                         build a deb, meow runs this itself for [deb.*]
   sdk-thin --arch A --from SDK --to DIR        copy a sdk with one slice per fat file, for old sdks on 16k-page hosts
   ios [VERSION]                                which cpu slices run on which ios release
+  about                                        print the version, credits and links
   fetch --name N (--url U --sha256 H | --git U --rev R) --cache D --to D   pinned download, meow runs this for [dep.*]
   check-version --expect V (--plist F K | --field F K)...
                                                fail when a file carries another version
@@ -149,6 +150,7 @@ fn run_tool_command(args: &[String]) -> Option<Result<()>> {
         "plist" => Some(plist::run(rest).map_err(Error)),
         "logos" => Some(logos::run(rest).map_err(Error)),
         "ios" => Some(run_ios(rest)),
+        "about" => Some(run_about()),
         "cache" => Some(run_cache(rest)),
         "install" => Some(install::parse_args(rest).and_then(|spec| install::run_install(&spec)).map_err(Error)),
         "write" => Some(run_write(rest)),
@@ -273,6 +275,17 @@ fn run_write(args: &[String]) -> Result<()> {
     #[cfg(not(unix))]
     let _ = mode;
     std::fs::rename(&tmp, &to).map_err(|e| Error(format!("{}: {}", to, e)))
+}
+
+fn run_about() -> Result<()> {
+    println!("  yourmeow v{}", env!("CARGO_PKG_VERSION"));
+    println!("  build legacy ios, one slice at a time");
+    println!();
+    println!("  upstream   meow by sqmrak   https://github.com/sqmrak/meow");
+    println!("  fork       vasiliykoder     https://github.com/vasiliykoder");
+    println!("  source     https://github.com/vasiliykoder/yourmeow");
+    println!("  license    GPL-3.0 with the meow attribution term");
+    Ok(())
 }
 
 fn run_cache(args: &[String]) -> Result<()> {

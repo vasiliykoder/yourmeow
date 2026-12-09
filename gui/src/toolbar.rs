@@ -73,7 +73,7 @@ impl App {
                 if icon_button(ui, Icon::Settings, &format!("{} ({})", tr("Settings"), self.keymap.label(Action::OpenSettings)), self.show_settings, true).clicked() {
                     self.show_settings = !self.show_settings;
                 }
-                if icon_button(ui, Icon::Info, tr("About meow"), self.show_about, true).clicked() {
+                if icon_button(ui, Icon::Info, tr("About yourmeow"), self.show_about, true).clicked() {
                     self.show_about = !self.show_about;
                 }
             }

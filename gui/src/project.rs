@@ -198,7 +198,7 @@ pub fn state_dir() -> Option<PathBuf> {
     let old = base.join("meow-gui");
     if old.exists() && !dir.exists() {
         if let Err(e) = std::fs::rename(&old, &dir) {
-            eprintln!("meow: could not move {} to {}: {}", old.display(), dir.display(), e);
+            eprintln!("yourmeow: could not move {} to {}: {}", old.display(), dir.display(), e);
         }
     }
     Some(dir)

@@ -94,6 +94,9 @@ impl App {
                 self.work.show_inspector = false;
             }
         }
+        if shot.has("about") {
+            self.show_about = true;
+        }
         for (step, tab) in [("settings", 1), ("settings-editor", 2), ("settings-fonts", 3), ("settings-keys", 4), ("settings-terminal", 5), ("settings-build", 6), ("settings-env", 7), ("settings-general", 0), ("settings-brighton", 8)] {
             if shot.has(step) {
                 self.show_settings = true;
@@ -109,8 +112,8 @@ impl App {
                 let px: Vec<u8> = img.pixels.iter().flat_map(|c| c.to_array()).collect();
                 let frame = meow::image::Image { w: img.size[0], h: img.size[1], px };
                 match meow::png::encode_png(&frame).and_then(|b| std::fs::write(&path, b).map_err(|e| e.to_string())) {
-                    Ok(()) => eprintln!("meow: wrote {}", path.display()),
-                    Err(e) => eprintln!("meow: screenshot: {}", e),
+                    Ok(()) => eprintln!("yourmeow: wrote {}", path.display()),
+                    Err(e) => eprintln!("yourmeow: screenshot: {}", e),
                 }
                 saved.store(true, Ordering::SeqCst);
             });

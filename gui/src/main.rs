@@ -41,8 +41,8 @@ mod workspace;
 
 use std::path::PathBuf;
 
-const USAGE: &str = "usage: meow [PROJECT [FILE[:LINE]]]
-       meow [--brighton] [--project PROJECT]… [PROJECT [FILE[:LINE]]]
+const USAGE: &str = "usage: yourmeow-gui [PROJECT [FILE[:LINE]]]
+       yourmeow-gui [--brighton] [--project PROJECT]… [PROJECT [FILE[:LINE]]]
 
 PROJECT is a folder or a manifest. Folders without a manifest open in the editor.
 FILE opens in the primary project; --project can be repeated to open additional projects";
@@ -69,7 +69,7 @@ fn main() -> eframe::Result {
             "--brighton" => open_brighton = true,
             "--project" => {
                 let Some(path) = args.next() else {
-                    eprintln!("meow: --project needs a path");
+                    eprintln!("yourmeow: --project needs a path");
                     std::process::exit(2);
                 };
                 additional.push(PathBuf::from(path));
@@ -83,7 +83,7 @@ fn main() -> eframe::Result {
     }
     let args = positional;
     if args.len() > 2 {
-        eprintln!("meow: too many arguments\n{}", USAGE);
+        eprintln!("yourmeow: too many arguments\n{}", USAGE);
         std::process::exit(2);
     }
     let start = args.first().map(PathBuf::from);
@@ -95,20 +95,20 @@ fn main() -> eframe::Result {
     let compact = scripted && shot_steps.split(',').any(|step| step == "compact");
     let options = eframe::NativeOptions {
         viewport: eframe::egui::ViewportBuilder::default()
-            .with_title("meow")
+            .with_title("yourmeow")
             // a scripted run must not take the focus from the window the person is typing in
             .with_active(!scripted)
-            .with_app_id("meow")
+            .with_app_id("yourmeow")
             .with_icon(eframe::egui::IconData { rgba: icon.px, width: icon.w as u32, height: icon.h as u32 })
             .with_inner_size(if compact { [760.0, 480.0] } else { [1280.0, 800.0] })
             .with_min_inner_size([760.0, 480.0]),
         ..Default::default()
     };
     if open_brighton && !brighton::Brighton::available() {
-        eprintln!("meow: Brighton requires x86-64 or arm64 on Linux, macOS, or Windows");
+        eprintln!("yourmeow: Brighton requires x86-64 or arm64 on Linux, macOS, or Windows");
         std::process::exit(2);
     }
-    eframe::run_native("meow", options, Box::new(move |cc| {
+    eframe::run_native("yourmeow", options, Box::new(move |cc| {
         let primary = start.or_else(|| (!additional.is_empty()).then(|| additional.remove(0)));
         let mut app = app::App::new(cc, primary, file);
         let primary = if additional.is_empty() {
@@ -117,12 +117,12 @@ fn main() -> eframe::Result {
             app.work.project.as_ref().map(|p| p.path.clone())
         };
         if let Some(error) = &app.welcome.error {
-            eprintln!("meow: {}", error);
+            eprintln!("yourmeow: {}", error);
         }
         for path in additional {
             app.open_project(&cc.egui_ctx, &path);
             if let Some(error) = &app.welcome.error {
-                eprintln!("meow: {}", error);
+                eprintln!("yourmeow: {}", error);
             }
         }
         if let Some(path) = primary {

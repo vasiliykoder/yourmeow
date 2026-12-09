@@ -612,12 +612,12 @@ impl Drop for Brighton {
         self.package_events = None;
         if let Some(worker) = self.package_worker.take() {
             if worker.join().is_err() {
-                eprintln!("meow: Brighton package worker exited unexpectedly");
+                eprintln!("yourmeow: Brighton package worker exited unexpectedly");
             }
         }
         if let Some(worker) = self.worker.take() {
             if worker.join().is_err() {
-                eprintln!("meow: Brighton worker exited unexpectedly");
+                eprintln!("yourmeow: Brighton worker exited unexpectedly");
             }
         }
     }
@@ -724,7 +724,7 @@ fn run(
         let root = std::path::absolute(&root).map_err(|error| format!("Brighton runtime at {}: {error}", root.display()))?;
         let bin = root.join("bin");
         if packaged && !bin.is_dir() {
-            return Err(format!("Brighton runtime is missing at {}. Extract the entire meow ZIP and keep the brighton folder next to meow.", bin.display()));
+            return Err(format!("Brighton runtime is missing at {}. Extract the entire yourmeow ZIP and keep the brighton folder next to yourmeow.", bin.display()));
         }
         #[cfg(target_os = "linux")]
         let (bin, swift, libraries) = if packaged {

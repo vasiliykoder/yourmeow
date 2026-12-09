@@ -1,5 +1,22 @@
 # Changelog
 
+## [3.0.3] - 2026-12-09
+
+### Added
+
+- `yourmeow about`: prints the version, the fork maintainer, the upstream links and the license.
+- credits on the welcome screen and in the About dialog, with links to `vasiliykoder` (fork
+  maintainer) and `sqmrak` (upstream meow author).
+- a Credits section in the README.
+
+### Changed
+
+- the desktop shell is branded `yourmeow`: window title, window app id, welcome wordmark with a
+  `FORK` badge, status bar label and a reworked About dialog.
+- `yourmeow-gui --version` prints `yourmeow-gui v3.0.3`, and the command line messages use the
+  `yourmeow` prefix.
+- version bumped to 3.0.3.
+
 ## [3.0.2] - 2026-12-09
 
 ### Added

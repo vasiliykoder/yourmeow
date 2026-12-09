@@ -1025,8 +1025,8 @@ impl App {
 
     pub fn window_title(&mut self, ctx: &egui::Context) {
         let title = match &self.work.project {
-            Some(p) => format!("{} \u{2014} meow", p.name()),
-            None => "meow".to_string(),
+            Some(p) => format!("{} \u{2014} yourmeow", p.name()),
+            None => "yourmeow".to_string(),
         };
         if title != self.title {
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));

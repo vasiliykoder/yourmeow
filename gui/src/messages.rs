@@ -66,9 +66,9 @@ messages! {
     "Parallel jobs", "Параллельные задачи", "并行任务", "並列ジョブ";
     "How many compile and link steps run at once. Auto uses one per processor.", "Число одновременных шагов компиляции и компоновки. Авто запускает по одному на процессор.", "同时执行的编译和链接步骤数。自动模式按每个处理器一个任务分配。", "同時に実行するコンパイルとリンクの数です。自動では論理プロセッサーごとに 1 件実行します。";
     "Object cache", "Кэш объектных файлов", "目标文件缓存", "オブジェクトキャッシュ";
-    "Take compiled objects from the shared cache of meow. A cached compile prints no warnings.", "Брать объектные файлы из общего кэша meow. Кэшированные шаги не выводят предупреждения.", "从 meow 共享缓存读取目标文件，命中缓存时不输出编译警告。", "meow の共有キャッシュからオブジェクトを取得します。キャッシュを使ったコンパイルの警告は表示されません。";
+    "Take compiled objects from the shared cache of yourmeow. A cached compile prints no warnings.", "Брать объектные файлы из общего кэша yourmeow. Кэшированные шаги не выводят предупреждения.", "从 yourmeow 共享缓存读取目标文件，命中缓存时不输出编译警告。", "yourmeow の共有キャッシュからオブジェクトを取得します。キャッシュを使ったコンパイルの警告は表示されません。";
     "Print every command", "Показывать все команды", "输出每条命令", "すべてのコマンドを表示";
-    "Write each command line into the build log, like meow build -v.", "Записывать каждую команду в журнал, как meow build -v.", "像 meow build -v 一样将每条命令写入构建日志。", "meow build -v と同様に、各コマンドをビルドログに記録します。";
+    "Write each command line into the build log, like yourmeow build -v.", "Записывать каждую команду в журнал, как yourmeow build -v.", "像 yourmeow build -v 一样将每条命令写入构建日志。", "yourmeow build -v と同様に、各コマンドをビルドログに記録します。";
     "Clear the log before a build", "Очищать журнал перед сборкой", "构建前清空日志", "ビルド前にログを消去";
     "Start the build log empty each time. Off keeps the lines of earlier builds.", "Начинать сборку с пустым журналом. При отключении старые записи сохраняются.", "每次构建前清空日志。关闭后会保留之前的日志。", "ビルドのたびにログを空にします。オフにすると過去のビルドログが残ります。";
     "Show the log when a build starts", "Открывать журнал при сборке", "构建开始时显示日志", "ビルド開始時にログを表示";
@@ -143,7 +143,12 @@ messages! {
     "Build the scheme", "Собрать схему", "构建当前方案", "スキームをビルド";
     "Stop the build", "Остановить сборку", "停止构建", "ビルドを停止";
     "Clean the build folder", "Очистить папку сборки", "清理构建目录", "ビルドフォルダーをクリーン";
-    "About meow", "О meow", "关于 meow", "meow について";
+    "About yourmeow", "О yourmeow", "关于 yourmeow", "yourmeow について";
+    "Source", "Исходники", "源码", "ソース";
+    "Upstream meow", "Оригинальный meow", "meow 本体", "meow 本体";
+    "Fork maintainer", "Мейнтейнер форка", "fork 管理者", "フォーク管理者";
+    "Upstream author", "Автор оригинала", "meow 作者", "meow 作者";
+    "fork maintained by vasiliykoder", "форк ведёт vasiliykoder", "由 vasiliykoder 管理", "フォークは vasiliykoder が管理";
     "No Scheme", "Нет схемы", "未选方案", "スキームなし";
     "Open Issues", "Открыть список проблем", "打开问题列表", "問題一覧を開く";
     "Open Build Log", "Открыть журнал сборки", "打开构建日志", "ビルドログを開く";
@@ -250,7 +255,7 @@ messages! {
     "Icons", "Значки", "图标", "アイコン";
     "Font", "Шрифт", "字体", "フォント";
     "Version", "Версия", "版本", "バージョン";
-    "deb and ipa, written by meow", "meow формирует пакеты deb и ipa", "deb 和 ipa，由 meow 生成", "meow が生成する deb と ipa";
+    "deb and ipa, written by yourmeow", "yourmeow формирует пакеты deb и ipa", "deb 和 ipa，由 yourmeow 生成", "yourmeow が生成する deb と ipa";
     "Connect", "Подключиться", "连接", "接続";
     "Reconnect", "Переподключиться", "重新连接", "再接続";
     "Connect manually", "Ввести пароль вручную", "手动连接", "手動接続";

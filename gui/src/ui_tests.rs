@@ -694,7 +694,7 @@ fn the_welcome_cards_stack_their_content_and_fit_wide_and_narrow_windows() {
                 _ => None,
             }).unwrap_or_else(|| panic!("{label} is missing at width {width}"))
         };
-        let brand = position("meow");
+        let brand = position("yourmeow");
         let primary = position("Open Project…");
         let settings = position("Settings…");
         let recent = position("Recent Projects");

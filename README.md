@@ -9,7 +9,9 @@ inputs, and writes `deb` and `ipa` packages. the desktop editor in [`gui/`](gui/
 same planner and can run an iOS 6.1.6 guest through [brighton](docs/brighton.md).
 
 this fork keeps the build engine compatible with meow and adds **ready-to-download binaries** for
-every release, so the tool can be installed without a rust toolchain.
+every release, so the tool can be installed without a rust toolchain. it is maintained by
+[vasiliykoder](https://github.com/vasiliykoder); upstream is [meow](https://github.com/sqmrak/meow)
+by [sqmrak](https://github.com/sqmrak).
 
 ## download
 
@@ -43,14 +45,14 @@ the installer puts `yourmeow` and the `meow` alias into `~/.local/bin`. use
 `PREFIX=/usr/local sh install.sh` for a system-wide install, or pass a tag to pin a version:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/vasiliykoder/yourmeow/main/install.sh | sh -s -- v3.0.2
+curl -fsSL https://raw.githubusercontent.com/vasiliykoder/yourmeow/main/install.sh | sh -s -- v3.0.3
 ```
 
 manual install:
 
 ```sh
-tar -xzf yourmeow-v3.0.2-linux-x86_64.tar.gz
-install -m 0755 yourmeow-v3.0.2-linux-x86_64/yourmeow ~/.local/bin/yourmeow
+tar -xzf yourmeow-v3.0.3-linux-x86_64.tar.gz
+install -m 0755 yourmeow-v3.0.3-linux-x86_64/yourmeow ~/.local/bin/yourmeow
 ```
 
 Windows: unpack the zip and put `yourmeow.exe` somewhere on `PATH`. the zip also contains
@@ -59,9 +61,9 @@ Windows: unpack the zip and put `yourmeow.exe` somewhere on `PATH`. the zip also
 the Linux AppImages are self-contained; the desktop shell ships the same editor as `gui/`:
 
 ```sh
-chmod +x yourmeow-v3.0.2-linux-x86_64.AppImage
-./yourmeow-v3.0.2-linux-x86_64.AppImage --version
-./yourmeow-gui-v3.0.2-linux-x86_64.AppImage        # open the editor
+chmod +x yourmeow-v3.0.3-linux-x86_64.AppImage
+./yourmeow-v3.0.3-linux-x86_64.AppImage --version
+./yourmeow-gui-v3.0.3-linux-x86_64.AppImage        # open the editor
 ```
 
 once installed, `yourmeow update` replaces the running binary with the latest release after
@@ -70,7 +72,7 @@ checking it against `SHA256SUMS`:
 ```sh
 yourmeow update --check                         # only report
 yourmeow update                                 # install the latest release
-yourmeow update --version v3.0.2 --to /tmp/yourmeow   # pin a tag, write elsewhere
+yourmeow update --version v3.0.3 --to /tmp/yourmeow   # pin a tag, write elsewhere
 ```
 
 ## use
@@ -85,6 +87,7 @@ yourmeow build                          # the names of `default` in meow.toml
 yourmeow test                           # host tests
 yourmeow why app-fat                    # why each stale step is stale
 yourmeow update --check                 # is there a newer release?
+yourmeow about                          # version, credits and links
 ```
 
 config files are still called `meow.toml` and the environment variables are still `MEOW_*`, so
@@ -131,7 +134,11 @@ Windows x86_64; macOS and Termux users build from source with `cargo build --loc
 - the `sdk` manifest now covers iOS 10.0 through 10.3 (10.0–10.2 are the unpatched Apple SDKs;
   10.3 stays the patched `theos/sdks` build).
 - a `yourmeow` command name, with a `meow` alias in every unix archive and in the Windows zip.
-- CI runs `cargo test --locked` and a release build on every push to `main` and every pull request.
+- the desktop shell is branded `yourmeow`: window title, welcome screen, status bar and an About
+  dialog with the fork maintainer, the upstream project and the exact credits.
+- `yourmeow about` prints the version, the fork maintainer and the upstream links.
+- CI runs `cargo test --locked`, a release build and the desktop shell build on every push to
+  `main` and every pull request.
 
 the build engine itself is unchanged from upstream commit `28aead9` (`3.0.0-stable`); this fork only
 renames the command-line artifact, changes the version string and adds packaging. upstream
@@ -150,6 +157,15 @@ cargo test --locked
 the graphical shell is a separate crate in [`gui/`](gui/README.md). it links the meow library and has
 its own lockfile. build with a plain `PATH`: the theos toolchain shadows the host assembler and
 breaks cargo linking.
+
+## credits
+
+- [meow](https://github.com/sqmrak/meow) by [sqmrak](https://github.com/sqmrak): the build engine,
+  the desktop shell and most of the code this fork starts from.
+- [vasiliykoder](https://github.com/vasiliykoder): the fork, its `yourmeow` branding, packaging,
+  release workflows and the prebuilt binaries.
+- the interface uses Google Material Icons (Apache 2.0) and the Rubik font (SIL Open Font License
+  1.1); the About dialog repeats these credits.
 
 ## license and attribution
 

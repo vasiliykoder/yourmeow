@@ -4,7 +4,7 @@
 # usage: scripts/package-release.sh BINARY PLATFORM TAG
 #   BINARY    path to the yourmeow executable
 #   PLATFORM  linux-x86_64, linux-aarch64 or macos-universal
-#   TAG       release tag, for example v3.0.1
+#   TAG       release tag, for example v3.0.3
 set -eu
 
 if [ "$#" -ne 3 ]; then

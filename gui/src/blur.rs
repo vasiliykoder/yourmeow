@@ -239,7 +239,7 @@ fn draw(info: egui::PaintCallbackInfo, painter: &egui_glow::Painter, radius: f32
     };
     if let Err(e) = result {
         OFF.store(true, Ordering::Relaxed);
-        eprintln!("meow: backdrop blur is off: {}", e);
+        eprintln!("yourmeow: backdrop blur is off: {}", e);
     }
 }
 
