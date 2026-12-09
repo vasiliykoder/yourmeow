@@ -221,6 +221,10 @@ mod tests {
         assert!(is_fresh(&back, "c1", &["out.o".to_string()], &root));
         // same size, different bytes: stale
         fs::write(root.join("in.c"), b"int y;").unwrap();
+        // some CI filesystems have coarse timestamps, so the write above can land on the
+        // same mtime tick as the snapshot and hide the new bytes from the mtime check
+        let f = fs::OpenOptions::new().write(true).open(root.join("in.c")).unwrap();
+        f.set_modified(SystemTime::now() + std::time::Duration::from_secs(120)).unwrap();
         assert!(!is_fresh(&back, "c1", &["out.o".to_string()], &root));
         // missing output: stale
         fs::remove_file(root.join("out.o")).unwrap();
