@@ -81,7 +81,7 @@ impl Ui {
             return;
         }
         let cat = self.paint(PINK, "=^.^=");
-        let title = self.paint(&format!("1;{}", PINK), "meow");
+        let title = self.paint(&format!("1;{}", PINK), "yourmeow");
         let what = format!("{} · {} steps · {} jobs", names.join(" "), total, jobs);
         eprintln!("{} {}  {}", cat, title, self.paint(GRAY, &what));
     }

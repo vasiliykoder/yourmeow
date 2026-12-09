@@ -3,7 +3,7 @@ use meow::{cache, fetch, imgjob, install, ios, kinds, logos, macho, migrate, new
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-const USAGE: &str = "usage: meow [-C dir] [-f file] [-V] <command> [args]
+const USAGE: &str = "usage: yourmeow [-C dir] [-f file] [-V] <command> [args]
 
 commands:
   build [name]... [-j N] [-v] [--no-cache] [--slice S]...   build targets, fat outputs, steps or packages,
@@ -79,7 +79,7 @@ fn parse_args(args: Vec<String>) -> Result<Cli> {
             "--no-cache" => cli.no_cache = true,
             "-h" | "--help" => return err(USAGE),
             "-V" | "--version" => {
-                println!("meow v{}", env!("CARGO_PKG_VERSION"));
+                println!("yourmeow v{} (meow-compatible)", env!("CARGO_PKG_VERSION"));
                 std::process::exit(0);
             }
             s if s.starts_with('-') => return err(format!("unknown option {}\n{}", s, USAGE)),
@@ -505,9 +505,9 @@ fn main() -> ExitCode {
         Err(e) => {
             let tty = std::io::IsTerminal::is_terminal(&std::io::stderr()) && std::env::var_os("NO_COLOR").is_none();
             if tty {
-                eprintln!("\x1b[1;38;5;203mmeow:\x1b[0m {}", e);
+                eprintln!("\x1b[1;38;5;203myourmeow:\x1b[0m {}", e);
             } else {
-                eprintln!("meow: {}", e);
+                eprintln!("yourmeow: {}", e);
             }
             ExitCode::FAILURE
         }

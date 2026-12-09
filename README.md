@@ -1,109 +1,138 @@
-# meow
+# yourmeow
 
-<p align="center">
-  <img src="docs/banner.png" alt="meow desktop with the project navigator, README preview, terminal and a Brighton iOS guest">
-</p>
+[![CI](https://github.com/vasiliykoder/yourmeow/actions/workflows/ci.yml/badge.svg)](https://github.com/vasiliykoder/yourmeow/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/vasiliykoder/yourmeow?label=download)](https://github.com/vasiliykoder/yourmeow/releases/latest)
 
-meow is a parallel incremental build tool for ios projects. it compiles and caches objects per
-architecture, tracks header and linker inputs, and writes deb and ipa packages. the
-[desktop editor](gui/README.md) uses the same planner and can run an ios 6.1.6 guest through
-[brighton](docs/brighton.md).
+**yourmeow** is a fork of [meow](https://github.com/sqmrak/meow), a parallel incremental build tool
+for legacy iOS projects. it compiles and caches objects per architecture, tracks header and linker
+inputs, and writes `deb` and `ipa` packages. the desktop editor in [`gui/`](gui/README.md) uses the
+same planner and can run an iOS 6.1.6 guest through [brighton](docs/brighton.md).
 
-## slices
+this fork keeps the build engine compatible with meow and adds **ready-to-download binaries** for
+every release, so the tool can be installed without a rust toolchain.
 
-- armv6: ios 2.0 to 4.2.1, needs an sdk up to 5.1
-- armv7: ios 3.0 to 10.3.3
-- arm64: ios 7.0 and later
-- arm64e: ios 12.0 and later
+## download
 
-a slice defines a compiler and flags in `meow.toml`. each target selects its slices.
-run `meow ios` to list releases by architecture. meow rejects a slice whose `min_ios`
-is above its last ios release.
+prebuilt binaries are attached to every [release](https://github.com/vasiliykoder/yourmeow/releases/latest):
 
-## hosts
+| platform | asset |
+| --- | --- |
+| Linux x86_64 (static) | `yourmeow-vX.Y.Z-linux-x86_64.tar.gz` |
+| Linux arm64 (static) | `yourmeow-vX.Y.Z-linux-aarch64.tar.gz` |
+| macOS Intel + Apple Silicon | `yourmeow-vX.Y.Z-macos-universal.tar.gz` |
+| Windows x86_64 | `yourmeow-vX.Y.Z-windows-x86_64.zip` |
 
-- linux
-- macos
-- android (termux)
-- windows
+each archive contains `yourmeow`, a `meow` compatibility alias on unix, `LICENSE` and this readme.
+`SHA256SUMS` covers every asset.
 
-see [docs/hosts.md](docs/hosts.md) for build commands and platform differences.
+## install
 
-## build
+Linux and macOS:
 
-```bash
-git clone https://github.com/sqmrak/meow
-cd meow
-cargo build --locked --release
-cargo test --locked
-./target/release/meow --version
+```sh
+curl -fsSL https://raw.githubusercontent.com/vasiliykoder/yourmeow/main/install.sh | sh
 ```
 
-the graphical shell is a separate crate in [gui/](gui/README.md). it links the meow library and has its own lockfile.
+the installer puts `yourmeow` and the `meow` alias into `~/.local/bin`. use
+`PREFIX=/usr/local sh install.sh` for a system-wide install, or pass a tag to pin a version:
 
-build with a plain PATH. the theos toolchain shadows the host assembler and breaks cargo linking.
+```sh
+curl -fsSL https://raw.githubusercontent.com/vasiliykoder/yourmeow/main/install.sh | sh -s -- v3.0.1
+```
+
+manual install:
+
+```sh
+tar -xzf yourmeow-v3.0.1-linux-x86_64.tar.gz
+install -m 0755 yourmeow-v3.0.1-linux-x86_64/yourmeow ~/.local/bin/yourmeow
+```
+
+Windows: unpack the zip and put `yourmeow.exe` somewhere on `PATH`. the zip also contains
+`meow.exe` for scripts that still call the upstream name.
 
 ## use
 
-```bash
-meow init                           # meow.toml for the c sources in src/
-meow doctor                         # toolchain, sdks and host tools it found
-meow plan app-fat                   # commands and what is stale, runs nothing
-meow build app-fat -j 8             # build and lipo
-meow build app --slice arm64        # one slice of a target
-meow build                          # the names of `default` in meow.toml
-meow test                           # host tests
-meow why app-fat                    # why each stale step is stale
+```sh
+yourmeow init                           # meow.toml for the c sources in src/
+yourmeow doctor                         # toolchain, sdks and host tools it found
+yourmeow plan app-fat                   # commands and what is stale, runs nothing
+yourmeow build app-fat -j 8             # build and lipo
+yourmeow build app --slice arm64        # one slice of a target
+yourmeow build                          # the names of `default` in meow.toml
+yourmeow test                           # host tests
+yourmeow why app-fat                    # why each stale step is stale
 ```
 
-meow searches the current directory and its parents for `meow.toml`. use `-C dir` to
-change the starting directory or `-f file` to select a manifest. relative paths resolve
-from the manifest directory. build records live in `build/.meow`. `clean` removes
-planned outputs under `build/` and their records.
+config files are still called `meow.toml` and the environment variables are still `MEOW_*`, so
+projects and scripts written for meow work unchanged. `yourmeow` and the `meow` alias are the same
+binary.
 
-use `--slice` with targets that build for individual architectures. request fat outputs,
-steps, packages and verification by name.
+## slices
 
-## toolchain and cache
+- armv6: iOS 2.0 to 4.2.1, needs an SDK up to 5.1
+- armv7: iOS 3.0 to 10.3.3
+- arm64: iOS 7.0 and later
+- arm64e: iOS 12.0 and later
 
-run `meow doctor` to see the tools and sdks meow found. `meow setup` lists the components
-it can install. use the environment overrides in [toolchain](docs/toolchain.md) to select
-existing inputs.
+a slice defines a compiler and flags in `meow.toml`; each target selects its slices. run
+`yourmeow ios` to list releases by architecture.
 
-`MEOW_CACHE` sets the object cache directory, `MEOW_CACHE_MAX` sets its limit in MiB
-(default 4096), and `MEOW_NO_CACHE=1` skips it. see [cache](docs/cache.md) for what makes
-a build step stale.
+## hosts
 
-## docs
+Linux, macOS, Android (Termux) and Windows. the prebuilt archives cover Linux x86_64/arm64,
+macOS (universal) and Windows x86_64; Termux users build from source with
+`cargo build --locked --release`.
+
+## documentation
 
 - [config](docs/config.md): `meow.toml`, variables, include, default
-- [brighton](docs/brighton.md): ios guest, package installation and desktop builds
-- [hosts](docs/hosts.md): linux, macos, android and windows builds
-- [toolchain](docs/toolchain.md): slices, toolchain and sdk lookup, ios versions, armv6
+- [hosts](docs/hosts.md): build commands and platform differences
+- [toolchain](docs/toolchain.md): slices, toolchain and SDK lookup, iOS versions, armv6
 - [targets](docs/targets.md): sources, link kinds, fat outputs, link inputs
 - [projects](docs/projects.md): `[project]`, `[package]`, `[product.*]`
-- [steps](docs/steps.md): steps, dependencies, written files, host tests, compat checks
 - [packages](docs/packages.md): deb, ipa, package checks, versions, install
 - [verify](docs/verify.md): strip, signing, release checks on a binary
-- [pictures](docs/pictures.md): icons, launch images, glyphs, images
-- [cache](docs/cache.md): freshness, the object cache, why, compdb
-- [setup](docs/setup.md): `meow setup`, installs the toolchain, headers, sdks, rust, go and swift
-- [sdk](docs/sdk.md): `meow sdk`, ios sdks 2.0 to 16.5 from a pinned manifest
-- [swift](docs/swift.md): `.swift` sources, ios 12.2 and later
-- [go](docs/go.md): go packages as c archives, arm64 and armv7
-- [rust](docs/rust.md): cargo crates linked into products
-- [new](docs/new.md): `meow new`, project templates
-- [migrate](docs/migrate.md): `meow migrate`, a meow.toml from theos or an xcode ios app
-- [plist](docs/plist.md): `meow plist`, xml, binary and json
-- [logos](docs/logos.md): `meow logos`, the logos preprocessor and logify
+- [setup](docs/setup.md): toolchain, headers, SDKs, rust, go and swift
+- [sdk](docs/sdk.md): iOS SDKs 2.0 to 16.5 from a pinned manifest
 - [commands](docs/commands.md): every command and option
 
-## license
+## what this fork adds
 
-meow is under the GNU GPL version 3 with one additional term: a project that is built with meow names meow, its author and its repository in its readme. one line is enough:
+- GitHub Actions builds Linux x86_64, Linux arm64, macOS (universal) and Windows x86_64 binaries on
+  every `v*` tag and attaches them to the release.
+- `SHA256SUMS` and a checksum-verifying [`install.sh`](install.sh).
+- a `yourmeow` command name, with a `meow` alias in every unix archive and in the Windows zip.
+- CI runs `cargo test --locked` and a release build on every push to `main` and every pull request.
+
+the build engine itself is unchanged from upstream commit `28aead9` (`3.0.0-stable`); this fork only
+renames the command-line artifact, changes the version string and adds packaging. upstream
+documentation in [`docs/`](docs/) still uses the `meow` command name and applies as written.
+
+## build from source
+
+```sh
+git clone https://github.com/vasiliykoder/yourmeow
+cd yourmeow
+cargo build --locked --release
+cargo test --locked
+./target/release/yourmeow --version
+```
+
+the graphical shell is a separate crate in [`gui/`](gui/README.md). it links the meow library and has
+its own lockfile. build with a plain `PATH`: the theos toolchain shadows the host assembler and
+breaks cargo linking.
+
+## license and attribution
+
+yourmeow is a fork of meow by sqmrak:
 
 ```
 built with meow by sqmrak, https://github.com/sqmrak/meow
 ```
 
-the full text and the exact rules are in [LICENSE](LICENSE).
+meow is free software under the **GNU GPL version 3** with one additional term: a project that is
+built with meow names meow, its author and its repository in its readme. this fork keeps the license,
+the copyright notices and that term; see [`LICENSE`](LICENSE) for the full text and the exact rules.
+if you build a project with yourmeow, include the line above in that project's readme.
+
+changes made in this fork are listed in [`CHANGELOG.md`](CHANGELOG.md).
