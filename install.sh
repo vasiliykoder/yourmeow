@@ -15,7 +15,11 @@ tag="${1:-latest}"
 case "$(uname -s):$(uname -m)" in
     Linux:x86_64 | Linux:amd64) platform="linux-x86_64" ;;
     Linux:aarch64 | Linux:arm64) platform="linux-aarch64" ;;
-    Darwin:x86_64 | Darwin:arm64) platform="macos-universal" ;;
+    Darwin:*)
+        echo "yourmeow: no prebuilt macOS binary yet, build it from source:" >&2
+        echo "  cargo build --locked --release" >&2
+        exit 1
+        ;;
     *)
         echo "yourmeow: no prebuilt binary for $(uname -s) $(uname -m)" >&2
         echo "see https://github.com/${repo}/releases" >&2

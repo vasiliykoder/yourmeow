@@ -19,15 +19,17 @@ prebuilt binaries are attached to every [release](https://github.com/vasiliykode
 | --- | --- |
 | Linux x86_64 (static) | `yourmeow-vX.Y.Z-linux-x86_64.tar.gz` |
 | Linux arm64 (static) | `yourmeow-vX.Y.Z-linux-aarch64.tar.gz` |
-| macOS Intel + Apple Silicon | `yourmeow-vX.Y.Z-macos-universal.tar.gz` |
 | Windows x86_64 | `yourmeow-vX.Y.Z-windows-x86_64.zip` |
+
+macOS has no prebuilt archive yet; [build it from source](#build-from-source) with
+`cargo build --locked --release`.
 
 each archive contains `yourmeow`, a `meow` compatibility alias on unix, `LICENSE` and this readme.
 `SHA256SUMS` covers every asset.
 
 ## install
 
-Linux and macOS:
+Linux:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/vasiliykoder/yourmeow/main/install.sh | sh
@@ -79,9 +81,8 @@ a slice defines a compiler and flags in `meow.toml`; each target selects its sli
 
 ## hosts
 
-Linux, macOS, Android (Termux) and Windows. the prebuilt archives cover Linux x86_64/arm64,
-macOS (universal) and Windows x86_64; Termux users build from source with
-`cargo build --locked --release`.
+Linux, macOS, Android (Termux) and Windows. the prebuilt archives cover Linux x86_64/arm64 and
+Windows x86_64; macOS and Termux users build from source with `cargo build --locked --release`.
 
 ## documentation
 
@@ -98,8 +99,8 @@ macOS (universal) and Windows x86_64; Termux users build from source with
 
 ## what this fork adds
 
-- GitHub Actions builds Linux x86_64, Linux arm64, macOS (universal) and Windows x86_64 binaries on
-  every `v*` tag and attaches them to the release.
+- GitHub Actions builds Linux x86_64, Linux arm64 and Windows x86_64 binaries on every `v*` tag
+  and attaches them to the release.
 - `SHA256SUMS` and a checksum-verifying [`install.sh`](install.sh).
 - a `yourmeow` command name, with a `meow` alias in every unix archive and in the Windows zip.
 - CI runs `cargo test --locked` and a release build on every push to `main` and every pull request.

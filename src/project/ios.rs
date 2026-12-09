@@ -82,9 +82,22 @@ pub fn check_arc(min: Version) -> Result<(), String> {
     Ok(())
 }
 
-const MILESTONES: [Version; 20] = [
-    (2, 0), (3, 0), (3, 1), (4, 0), (4, 2), (4, 3), (5, 0), (5, 1), (6, 0), (7, 0),
-    (8, 0), (9, 0), (10, 0), (10, 3), (11, 0), (12, 0), (13, 0), (14, 0), (15, 0), (16, 0),
+// every minor release that shipped on a device, plus the later major milestones.
+// 3.2 is left out on purpose: it was iPad-only and the armv6 range alone cannot express that.
+const MILESTONES: [Version; 45] = [
+    (2, 0), (2, 1), (2, 2),
+    (3, 0), (3, 1),
+    (4, 0), (4, 1), (4, 2), (4, 3),
+    (5, 0), (5, 1),
+    (6, 0), (6, 1),
+    (7, 0), (7, 1),
+    (8, 0), (8, 1), (8, 2), (8, 3), (8, 4),
+    (9, 0), (9, 1), (9, 2), (9, 3),
+    (10, 0), (10, 1), (10, 2), (10, 3),
+    (11, 0), (11, 1), (11, 2), (11, 3), (11, 4),
+    (12, 0), (12, 1), (12, 2), (12, 3), (12, 4),
+    (13, 0), (14, 0), (15, 0), (16, 0), (17, 0), (18, 0),
+    (26, 0),
 ];
 
 pub fn table() -> Vec<(Version, Vec<&'static str>)> {
@@ -111,9 +124,13 @@ mod tests {
         assert_eq!(archs_running((4, 2)), ["armv6", "armv7"]);
         assert_eq!(archs_running((5, 0)), ["armv7"]);
         assert_eq!(archs_running((7, 0)), ["armv7", "arm64"]);
+        assert_eq!(archs_running((10, 0)), ["armv7", "arm64"]);
+        assert_eq!(archs_running((10, 1)), ["armv7", "arm64"]);
+        assert_eq!(archs_running((10, 2)), ["armv7", "arm64"]);
         assert_eq!(archs_running((10, 3)), ["armv7", "arm64"]);
         // ios 11 dropped 32-bit apps
         assert_eq!(archs_running((11, 0)), ["arm64"]);
+        assert_eq!(archs_running((11, 4)), ["arm64"]);
         assert_eq!(archs_running((12, 0)), ["arm64", "arm64e"]);
         assert!(archs_running((1, 0)).is_empty());
     }

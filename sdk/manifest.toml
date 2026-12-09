@@ -196,6 +196,27 @@ rev = "0222fd5413cf4b9af096f37b4621afa2688572f7"
 path = "iPhoneOS9.3.sdk"
 
 [[sdk]]
+version = "10.0"
+source = "GrowtopiaJaw/iPhoneOS-SDK"
+url = "https://github.com/growtopiajaw/iPhoneOS-SDK/releases/download/v1.0/iPhoneOS10.0.sdk.zip"
+sha256 = "f145d9ee36fc4827f8f420eb3900ab8aec3d0c89be0ea0f22246ccd344288c1e"
+strip = 1
+
+[[sdk]]
+version = "10.1"
+source = "GrowtopiaJaw/iPhoneOS-SDK"
+url = "https://github.com/growtopiajaw/iPhoneOS-SDK/releases/download/v1.0/iPhoneOS10.1.sdk.zip"
+sha256 = "52081757b8fc2b2b5ac9cbc7130842f18161e029e3182d600716bebe316bb1cf"
+strip = 1
+
+[[sdk]]
+version = "10.2"
+source = "GrowtopiaJaw/iPhoneOS-SDK"
+url = "https://github.com/growtopiajaw/iPhoneOS-SDK/releases/download/v1.0/iPhoneOS10.2.sdk.zip"
+sha256 = "b68c479b810f75293b630e49a2ece7ae6949a1903fbb922150c2927c9d752c0b"
+strip = 1
+
+[[sdk]]
 version = "10.3"
 source = "theos/sdks"
 patched = true
