@@ -45,14 +45,14 @@ the installer puts `yourmeow` and the `meow` alias into `~/.local/bin`. use
 `PREFIX=/usr/local sh install.sh` for a system-wide install, or pass a tag to pin a version:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/vasiliykoder/yourmeow/main/install.sh | sh -s -- v3.0.3
+curl -fsSL https://raw.githubusercontent.com/vasiliykoder/yourmeow/main/install.sh | sh -s -- v3.0.4
 ```
 
 manual install:
 
 ```sh
-tar -xzf yourmeow-v3.0.3-linux-x86_64.tar.gz
-install -m 0755 yourmeow-v3.0.3-linux-x86_64/yourmeow ~/.local/bin/yourmeow
+tar -xzf yourmeow-v3.0.4-linux-x86_64.tar.gz
+install -m 0755 yourmeow-v3.0.4-linux-x86_64/yourmeow ~/.local/bin/yourmeow
 ```
 
 Windows: unpack the zip and put `yourmeow.exe` somewhere on `PATH`. the zip also contains
@@ -61,9 +61,9 @@ Windows: unpack the zip and put `yourmeow.exe` somewhere on `PATH`. the zip also
 the Linux AppImages are self-contained; the desktop shell ships the same editor as `gui/`:
 
 ```sh
-chmod +x yourmeow-v3.0.3-linux-x86_64.AppImage
-./yourmeow-v3.0.3-linux-x86_64.AppImage --version
-./yourmeow-gui-v3.0.3-linux-x86_64.AppImage        # open the editor
+chmod +x yourmeow-v3.0.4-linux-x86_64.AppImage
+./yourmeow-v3.0.4-linux-x86_64.AppImage --version
+./yourmeow-gui-v3.0.4-linux-x86_64.AppImage        # open the editor
 ```
 
 once installed, `yourmeow update` replaces the running binary with the latest release after
@@ -72,7 +72,7 @@ checking it against `SHA256SUMS`:
 ```sh
 yourmeow update --check                         # only report
 yourmeow update                                 # install the latest release
-yourmeow update --version v3.0.3 --to /tmp/yourmeow   # pin a tag, write elsewhere
+yourmeow update --version v3.0.4 --to /tmp/yourmeow   # pin a tag, write elsewhere
 ```
 
 ## use
@@ -136,12 +136,17 @@ Windows x86_64; macOS and Termux users build from source with `cargo build --loc
 - a `yourmeow` command name, with a `meow` alias in every unix archive and in the Windows zip.
 - the desktop shell is branded `yourmeow`: window title, welcome screen, status bar and an About
   dialog with the fork maintainer, the upstream project and the exact credits.
+- the shell opens in **yourmeow Studio**, its own look: ink surfaces, an ember accent that matches
+  the paw, a soft glow behind the welcome screen and crisper cards. it is not the upstream theme.
+- the whole look is a setting. in **Appearance** pick the studio, Material You or Xcode preset, then
+  adjust the corner shape, the backdrop (solid, glow or grid), any accent color, dark/light mode,
+  density, interface font and interface scale. the studio is only the starting point.
 - `yourmeow about` prints the version, the fork maintainer and the upstream links.
 - CI runs `cargo test --locked`, a release build and the desktop shell build on every push to
   `main` and every pull request.
 
-the build engine itself is unchanged from upstream commit `28aead9` (`3.0.0-stable`); this fork only
-renames the command-line artifact, changes the version string and adds packaging. upstream
+the build engine itself is unchanged from upstream commit `28aead9` (`3.0.0-stable`); this fork
+renames the command-line artifact, adds its own desktop look and packaging. upstream
 documentation in [`docs/`](docs/) still uses the `meow` command name and applies as written.
 
 ## build from source

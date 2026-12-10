@@ -13,14 +13,17 @@ const NAV_MIN_WINDOW: f32 = 640.0;
 const INSPECTOR_MIN_WINDOW: f32 = 1060.0;
 
 fn card(p: &Palette, margin: Margin) -> Frame {
-    Frame::new().fill(p.card).stroke(Stroke::new(1.0, p.border)).corner_radius(CornerRadius::same(12)).outer_margin(margin)
+    Frame::new().fill(p.card).stroke(Stroke::new(1.0, p.border)).corner_radius(CornerRadius::same(crate::theme::radius(12))).outer_margin(margin)
 }
 
 // egui does not clip what a card holds to its rounded corners: the editor text, the filter bar and the tab strip
 // run square into them. the four wedges between the arc and the corner are painted over in the window color and
 // the border is drawn again on top
 fn round_off(ui: &egui::Ui, p: &Palette, bounds: Rect) {
-    const R: f32 = 12.0;
+    let R = f32::from(crate::theme::radius(12));
+    if R <= 0.5 {
+        return;
+    }
     const STEPS: usize = 10;
     let frame = bounds.expand(1.0);
     let painter = ui.ctx().layer_painter(ui.layer_id());
@@ -213,6 +216,18 @@ impl App {
     // the icon rail at the left edge, a click on the open tab closes the navigator
     fn rail(&mut self, ui: &mut egui::Ui) {
         let p = Palette::of(ui);
+        if crate::theme::studio() {
+            ui.add_space(8.0);
+            ui.vertical_centered(|ui| {
+                let (icon, resp) = ui.allocate_exact_size(vec2(30.0, 30.0), Sense::click());
+                let uv = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
+                ui.painter().image(self.langs.app_small(), icon, uv, egui::Color32::WHITE);
+                if resp.on_hover_text(tr("About yourmeow")).clicked() {
+                    self.show_about = !self.show_about;
+                }
+            });
+            ui.add_space(4.0);
+        }
         ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
             ui.add_space(8.0);
             let tip = format!("{} ({})", tr("Settings"), self.keymap.label(Action::OpenSettings));
@@ -440,7 +455,8 @@ impl App {
     // the strip above the code: the open documents, back and forward, and a list of everything open
     fn tab_bar(&mut self, ui: &mut egui::Ui, strip: Rect) -> Option<TabAct> {
         let p = Palette::of(ui);
-        let top_corners = CornerRadius { nw: if p.xcode { 0 } else { 12 }, ne: if p.xcode { 0 } else { 12 }, sw: 0, se: 0 };
+        let tab_radius = if p.xcode { 0 } else { crate::theme::radius(12) };
+        let top_corners = CornerRadius { nw: tab_radius, ne: tab_radius, sw: 0, se: 0 };
         let mut act = None;
         let mut reveal = None;
         let chrome = ui.painter_at(strip);

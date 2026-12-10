@@ -37,7 +37,7 @@ pub fn show<T>(ctx: &egui::Context, id: Id, margin: i8, content: impl FnOnce(&mu
     });
 
     let modal = egui::Modal::new(id).backdrop_color(Color32::TRANSPARENT).frame(
-        Frame::new().fill(p.raised_high).corner_radius(CornerRadius::same(if p.xcode { 16 } else { 28 })).stroke(egui::Stroke::new(1.0, p.border)).inner_margin(Margin::same(margin)).shadow(egui::epaint::Shadow { offset: [0, 10], blur: 32, spread: 0, color: Color32::from_black_alpha(if p.dark { 150 } else { 60 }) }),
+        Frame::new().fill(p.raised_high).corner_radius(CornerRadius::same(if p.xcode { 16 } else { crate::theme::radius(28) })).stroke(egui::Stroke::new(1.0, p.border)).inner_margin(Margin::same(margin)).shadow(egui::epaint::Shadow { offset: [0, 10], blur: 32, spread: 0, color: Color32::from_black_alpha(if p.dark { 150 } else { 60 }) }),
     );
     let from = if p.xcode { 0.96 } else { POP_FROM };
     let scale = from + (1.0 - from) * pop;

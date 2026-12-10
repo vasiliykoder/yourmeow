@@ -1,5 +1,26 @@
 # Changelog
 
+## [3.0.4] - 2026-12-10
+
+### Added
+
+- the **yourmeow Studio** design, now the default: ink surfaces, an ember accent, a soft accent
+  glow behind the welcome screen, crisper cards and a slim accent line under the toolbar. the
+  studio is visibly different from the upstream Material You look.
+- a `Corners` setting: sharp, soft or round. it moves the cards, dialogs, fields and controls
+  together.
+- a `Backdrop` setting: solid, accent glow or a faint blueprint grid, painted behind the welcome
+  screen.
+- the `Design` setting now offers yourmeow Studio next to Material You and Xcode, and picking a
+  preset moves the corners to that preset. the accent, theme, density, font and scale stay free.
+
+### Changed
+
+- the default palette is ember on ink, the default mode is dark and the default accent matches the
+  paw instead of the old red.
+- an old settings file written with the material default is lifted to the studio once; a deliberate
+  Xcode choice is kept.
+
 ## [3.0.3] - 2026-12-09
 
 ### Added

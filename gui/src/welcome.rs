@@ -156,6 +156,7 @@ impl App {
         let ctx = ui.ctx().clone();
         let mut open = None;
         egui::CentralPanel::default().frame(Frame::new().fill(p.window)).show(ui, |ui| {
+            crate::theme::paint_backdrop(ui, ui.max_rect());
             let width = (ui.available_width() - 48.0).clamp(0.0, 1150.0);
             let wide = width >= 600.0;
             let height = ui.available_height();
@@ -213,9 +214,13 @@ impl App {
                 ui.vertical(|ui| {
                     ui.spacing_mut().item_spacing.y = 1.0;
                     ui.horizontal(|ui| {
-                        ui.label(RichText::new("yourmeow").size(35.0).strong().color(p.text));
+                        ui.spacing_mut().item_spacing.x = 0.0;
+                        ui.label(RichText::new("your").size(35.0).strong().color(p.accent));
+                        ui.label(RichText::new("meow").size(35.0).strong().color(p.text));
+                        ui.label(RichText::new(".").size(35.0).strong().color(p.accent));
+                        ui.add_space(8.0);
                         let (pill, _) = ui.allocate_exact_size(vec2(42.0, 19.0), Sense::hover());
-                        ui.painter().rect_filled(pill, CornerRadius::same(9), p.accent_soft);
+                        ui.painter().rect_filled(pill, CornerRadius::same(crate::theme::radius(9)), p.accent_soft);
                         ui.painter().text(pill.center(), egui::Align2::CENTER_CENTER, "FORK", FontId::proportional(9.5), p.accent);
                     });
                     ui.label(RichText::new("build legacy ios, one slice at a time").size(12.0).color(p.dim));
@@ -224,7 +229,7 @@ impl App {
             ui.add_space(20.0);
             let open = ui.add_sized([ui.available_width(), 43.0],
                 egui::Button::new(RichText::new(tr("Open Project…")).color(p.on_accent))
-                    .fill(p.accent).corner_radius(if p.xcode { 6 } else { 10 }));
+                    .fill(p.accent).corner_radius(if p.xcode { 6 } else { crate::theme::radius(10) }));
             if open.on_hover_text(self.keymap.label(crate::keymap::Action::OpenProject)).clicked() {
                 self.file_dialog = Some(FileDialog::Project);
             }
@@ -294,7 +299,7 @@ impl App {
 
 fn welcome_card(p: &Palette, margin: i8) -> Frame {
     Frame::new().fill(p.card).stroke(Stroke::new(1.0, p.border))
-        .corner_radius(if p.xcode { 9 } else { 18 }).inner_margin(Margin::same(margin))
+        .corner_radius(if p.xcode { 9 } else { crate::theme::radius(18) }).inner_margin(Margin::same(margin))
 }
 
 enum WelcomeIcon {
@@ -334,7 +339,7 @@ fn recent_row(ui: &mut Ui, recent: &str, p: &Palette) -> Response {
     let ink = row_background(ui, rect, &response, p);
     let painter = ui.painter();
     let tile = Rect::from_center_size(pos2(rect.left() + 26.0, rect.center().y), vec2(31.0, 31.0));
-    painter.rect_filled(tile, if p.xcode { 6.0 } else { 9.0 }, if active { p.accent } else { p.field });
+    painter.rect_filled(tile, if p.xcode { 6.0 } else { f32::from(crate::theme::radius(9)) }, if active { p.accent } else { p.field });
     let glyph = Rect::from_center_size(tile.center(), vec2(17.0, 17.0));
     icons::paint(painter, Icon::Folder, glyph, if active { p.on_accent } else { p.accent });
     let text_left = rect.left() + 51.0;
@@ -347,7 +352,7 @@ fn recent_row(ui: &mut Ui, recent: &str, p: &Palette) -> Response {
 }
 
 fn row_background(ui: &Ui, rect: Rect, response: &Response, p: &Palette) -> Color32 {
-    let radius = CornerRadius::same(if p.xcode { 5 } else { 10 });
+    let radius = CornerRadius::same(if p.xcode { 5 } else { crate::theme::radius(10) });
     let fill = if response.is_pointer_button_down_on() {
         Some(p.primary_container)
     } else if response.hovered() || response.has_focus() {

@@ -3,7 +3,7 @@ use crate::app::App;
 use crate::envvars::{self, EnvVar};
 use crate::icons::{self, Icon};
 use crate::keymap::{Action, Binding, Keymap, ACTIONS};
-use crate::settings::{CursorStyle, Density, Design, Mode, Settings, UiFont, FONT_SIZE, MAX_AUTOSAVE_SECS, MAX_JOBS, SCROLLBACK, UI_SCALE};
+use crate::settings::{Backdrop, Corners, CursorStyle, Density, Design, Mode, Settings, UiFont, FONT_SIZE, MAX_AUTOSAVE_SECS, MAX_JOBS, SCROLLBACK, UI_SCALE};
 use crate::theme::Palette;
 use crate::tint_editor;
 use crate::widgets::{icon_button, segmented, tab_pill, toggle};
@@ -37,6 +37,8 @@ const CATS: &[(Cat, &str, Icon)] = &[
 #[derive(Clone, Copy)]
 enum Item {
     Design,
+    Corners,
+    BackdropStyle,
     Mode,
     ReduceMotion,
     BackdropBlur,
@@ -92,7 +94,9 @@ const fn meta(item: Item, cat: Cat, title: &'static str, about: &'static str, wo
 
 const ITEMS: &[Meta] = &[
     meta(Item::Language, Cat::General, "Language", "Choose the language of the interface.", "locale translation language english russian chinese japanese русский 中文 日本語"),
-    meta(Item::Design, Cat::Appearance, "Design", "Material You uses floating panes and spring motion. Xcode uses compact panes, Phosphor icons and quieter transitions.", "style look xcode material you theme"),
+    meta(Item::Design, Cat::Appearance, "Design", "Yourmeow Studio is the warm ink and ember look of this fork. Material You is the rounded upstream look, Xcode the flat compact one.", "style look xcode material you studio theme preset"),
+    meta(Item::Corners, Cat::Appearance, "Corners", "Sharp, soft, or fully rounded cards, dialogs and controls.", "shape radius rounded square pill"),
+    meta(Item::BackdropStyle, Cat::Appearance, "Backdrop", "The surface behind the floating panes: a flat color, an accent glow, or a faint grid.", "background wallpaper grid glow gradient"),
     meta(Item::Mode, Cat::Appearance, "Color theme", "Dark, light, or whatever the system uses.", "mode dark light system night"),
     meta(Item::Accent, Cat::Appearance, "Accent color", "The color of the selection, the build button and the active tab.", "tint hue color highlight red"),
     meta(Item::UiScale, Cat::Appearance, "Interface size", "How large the whole window is drawn. The change applies when the slider is released.", "zoom scale dpi"),
@@ -166,9 +170,27 @@ fn choose<T: Copy + PartialEq>(ui: &mut Ui, current: &mut T, all: &[T], label: i
 fn control(ui: &mut Ui, item: Item, s: &mut Settings, hex: &mut String, x: &mut Extra) -> bool {
     match item {
         Item::Language => locale::picker(ui, &mut s.locale),
-        Item::Design => choose(ui, &mut s.appearance.design, Design::ALL, |d| match d {
-            Design::Material => "Material You".to_string(),
-            Design::Xcode => "Xcode".to_string(),
+        Item::Design => {
+            let changed = choose(ui, &mut s.appearance.design, Design::ALL, |d| match d {
+                Design::Studio => "yourmeow Studio".to_string(),
+                Design::Material => "Material You".to_string(),
+                Design::Xcode => "Xcode".to_string(),
+            });
+            // a preset also moves the shape, the corners stay a setting of their own afterwards
+            if changed {
+                s.appearance.corners = s.appearance.design.corners();
+            }
+            changed
+        }
+        Item::Corners => choose(ui, &mut s.appearance.corners, Corners::ALL, |c| match c {
+            Corners::Sharp => tr("Sharp").to_string(),
+            Corners::Soft => tr("Soft").to_string(),
+            Corners::Round => tr("Round").to_string(),
+        }),
+        Item::BackdropStyle => choose(ui, &mut s.appearance.backdrop, Backdrop::ALL, |b| match b {
+            Backdrop::Solid => tr("Solid").to_string(),
+            Backdrop::Glow => tr("Glow").to_string(),
+            Backdrop::Grid => tr("Grid").to_string(),
         }),
         Item::Mode => choose(ui, &mut s.appearance.mode, &[Mode::System, Mode::Dark, Mode::Light], |m| tr(match m { Mode::System => "System", Mode::Dark => "Dark", Mode::Light => "Light" }).to_string()),
         Item::ReduceMotion => toggle(ui, &mut s.appearance.reduce_motion).changed(),
@@ -569,7 +591,7 @@ impl App {
                             let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), if p.xcode { 27.0 } else { 34.0 }), Sense::click());
                             let on = query.trim().is_empty() && tab == i;
                             if on {
-                                ui.painter().rect_filled(rect, CornerRadius::same(if p.xcode { 5 } else { 9 }), if p.xcode { p.accent } else { p.accent_soft });
+                                ui.painter().rect_filled(rect, CornerRadius::same(if p.xcode { 5 } else { crate::theme::radius(9) }), if p.xcode { p.accent } else { p.accent_soft });
                             } else if resp.hovered() {
                                 ui.painter().rect_filled(rect, CornerRadius::same(9), p.hover);
                             }

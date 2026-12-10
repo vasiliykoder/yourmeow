@@ -30,7 +30,7 @@ pub fn icon_button(ui: &mut Ui, icon: Icon, tip: &str, active: bool, enabled: bo
     let layer = hover_layer(ui, &resp, enabled);
     let on = motion::animate_bool(ui.ctx(), resp.id.with("on"), enabled && active, Spring::SNAPPY);
     let squash = press(ui, &resp, enabled);
-    let radius = CornerRadius::same(if p.xcode { 6 } else { 16 });
+    let radius = CornerRadius::same(if p.xcode { 6 } else { crate::theme::radius(16) });
     if layer > 0.001 {
         ui.painter().rect_filled(rect, radius, fade(p.hover, layer));
     }
@@ -60,7 +60,7 @@ pub fn run_button(ui: &mut Ui, tip: &str, enabled: bool) -> Response {
     let squash = press(ui, &resp, enabled);
     let body = Rect::from_center_size(rect.center(), vec2(rect.width() * (1.0 - 0.08 * squash), rect.height() * (1.0 - 0.1 * squash)));
     let fill = if enabled { mix(p.accent, p.on_accent, layer * 0.12) } else { fade(p.on_accent_soft, 0.12) };
-    ui.painter().rect_filled(body, CornerRadius::same(if p.xcode { 7 } else { 16 }), fill);
+    ui.painter().rect_filled(body, CornerRadius::same(if p.xcode { 7 } else { crate::theme::radius(16) }), fill);
     icons::paint_with(ui.painter(), Icon::Play, Rect::from_center_size(body.center(), vec2(22.0, 22.0)), if enabled { p.on_accent } else { fade(p.faint, 0.8) }, true);
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, tip));
     resp.on_hover_text(tip)
@@ -97,12 +97,12 @@ pub fn tree_row(ui: &mut Ui, row: Row) -> Response {
     let selected = motion::animate_bool(ui.ctx(), response.id.with("selected"), row.selected, Spring::SNAPPY);
     let hover = motion::animate_bool(ui.ctx(), response.id.with("hover"), response.hovered() && !row.selected, Spring::SMOOTH);
     if hover > 0.001 {
-        painter.rect_filled(pill, CornerRadius::same(if p.xcode { 5 } else { 9 }), fade(p.hover, hover));
+        painter.rect_filled(pill, CornerRadius::same(if p.xcode { 5 } else { crate::theme::radius(9) }), fade(p.hover, hover));
     }
     if selected > 0.001 {
         let inset = (1.0 - selected).clamp(-0.6, 1.0) * 7.0;
         // xcode paints the selection in the accent itself, material in the secondary container
-        let (fill, radius) = if p.xcode { (p.accent, 5) } else { (p.accent_soft, 9) };
+        let (fill, radius) = if p.xcode { (p.accent, 5) } else { (p.accent_soft, crate::theme::radius(9)) };
         painter.rect_filled(pill.shrink2(vec2(inset, inset * 0.45)), CornerRadius::same(radius), fade(fill, selected));
     }
     let ink = if row.selected && p.xcode { p.on_accent } else if row.selected { p.on_accent_soft } else { p.text };
@@ -197,7 +197,7 @@ fn choice(ui: &mut Ui, text: &str, on: bool) -> Response {
     let layer = hover_layer(ui, &resp, !on);
     let squash = press(ui, &resp, true);
     let body = Rect::from_center_size(rect.center(), vec2(rect.width() * (1.0 - 0.05 * squash), rect.height() * (1.0 - 0.08 * squash)));
-    let radius = CornerRadius::same(if p.xcode { 6 } else { 15 });
+    let radius = CornerRadius::same(if p.xcode { 6 } else { crate::theme::radius(15) });
     if layer > 0.001 {
         ui.painter().rect_filled(body, radius, fade(p.hover, layer));
     }

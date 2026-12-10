@@ -54,7 +54,7 @@ the bottom panel holds the build log and any number of terminals, each a real sh
 
 the gear at the bottom of the left rail, or `ctrl+,`, opens the settings. a search box filters them across the categories and every change takes effect and is saved at once.
 
-- appearance: Material You or Xcode, color theme (system, dark, light), accent color, interface size and row density. reduce motion and switch off backdrop blur, the status bar or the path above the editor
+- appearance: yourmeow Studio, Material You or Xcode, the corner shape (sharp, soft or round), the backdrop (solid, accent glow or grid), color theme (system, dark or light), any accent color, interface size and row density. reduce motion and switch off backdrop blur, the status bar or the path above the editor. the studio is the default: ink surfaces, an ember accent, a soft glow behind the welcome screen and crisper cards. choosing a preset moves the corners to that preset, then every part stays adjustable on its own
 - fonts: code size and interface font (rubik or the egui default)
 - text editing: line numbers, current line highlight, diagnostics at the end of a line, wrapping of long lines, what the tab key writes (a tab character or 2, 4 or 8 spaces), autosave after a delay, trimming trailing whitespace and ending the file with a newline when it is saved
 - terminal: font size, lines of history, cursor shape

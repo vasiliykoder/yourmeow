@@ -1,7 +1,7 @@
 use crate::icons;
 use crate::material;
-use crate::settings::{Appearance, Density, Design, Mode, Settings, UiFont};
-use eframe::egui::{self, Color32, CornerRadius, FontData, FontDefinitions, FontFamily, FontId, Id, Stroke, TextStyle, Theme, ThemePreference};
+use crate::settings::{Appearance, Backdrop, Corners, Density, Design, Mode, Settings, UiFont};
+use eframe::egui::{self, Color32, CornerRadius, FontData, FontDefinitions, FontFamily, FontId, Id, Rect, Stroke, TextStyle, Theme, ThemePreference};
 use std::cell::{Cell, RefCell};
 use std::sync::Arc;
 
@@ -22,17 +22,46 @@ pub struct Syntax {
 // the design in use, read by the icons, the motion and the layout, which have no palette at hand
 // (the ui runs on one thread, and a test that draws the xcode design must not change another test's)
 thread_local! {
-    static XCODE: Cell<bool> = const { Cell::new(false) };
+    static DESIGN: Cell<Design> = const { Cell::new(Design::Studio) };
+    static CORNERS: Cell<Corners> = const { Cell::new(Corners::Soft) };
+    static BACKDROP: Cell<Backdrop> = const { Cell::new(Backdrop::Glow) };
+}
+
+pub fn design() -> Design {
+    DESIGN.with(|d| d.get())
 }
 
 pub fn xcode() -> bool {
-    XCODE.with(|x| x.get())
+    design() == Design::Xcode
+}
+
+pub fn studio() -> bool {
+    design() == Design::Studio
+}
+
+pub fn corners() -> Corners {
+    CORNERS.with(|c| c.get())
+}
+
+pub fn backdrop() -> Backdrop {
+    BACKDROP.with(|b| b.get())
+}
+
+// every rounded surface asks here, so the corners setting moves the cards, the dialogs and the controls together
+pub fn radius(base: u8) -> u8 {
+    let scale = match corners() {
+        Corners::Sharp => 0.24,
+        Corners::Soft => 0.5,
+        Corners::Round => 1.0,
+    };
+    (base as f32 * scale).round().clamp(0.0, 40.0) as u8
 }
 
 #[derive(Clone, Copy)]
 pub struct Palette {
     pub dark: bool,
     pub xcode: bool,
+    pub studio: bool,
     // the navigator and the inspector, one step off the editor in the xcode design
     pub sidebar: Color32,
     // folders in the navigator
@@ -83,19 +112,19 @@ fn c(v: material::Rgb) -> Color32 {
 
 thread_local! {
     // the scheme of one accent takes some hundreds of cam16 solves, the window asks for it on every widget
-    static MEMO: RefCell<Option<(Color32, bool, [Palette; 2])>> = const { RefCell::new(None) };
+    static MEMO: RefCell<Option<(Color32, Design, [Palette; 2])>> = const { RefCell::new(None) };
 }
 
 impl Palette {
     pub fn new(dark: bool, accent: Color32) -> Palette {
-        let xcode = xcode();
+        let look = design();
         let pair = MEMO.with(|m| {
             let mut m = m.borrow_mut();
             match &*m {
-                Some((seed, x, pair)) if *seed == accent && *x == xcode => *pair,
+                Some((seed, seen, pair)) if *seed == accent && *seen == look => *pair,
                 _ => {
-                    let pair = [Palette::build(false, accent, xcode), Palette::build(true, accent, xcode)];
-                    *m = Some((accent, xcode, pair));
+                    let pair = [Palette::build(false, accent, look), Palette::build(true, accent, look)];
+                    *m = Some((accent, look, pair));
                     pair
                 }
             }
@@ -103,9 +132,12 @@ impl Palette {
         pair[dark as usize]
     }
 
-    fn build(dark: bool, accent: Color32, xcode: bool) -> Palette {
-        if xcode {
+    fn build(dark: bool, accent: Color32, look: Design) -> Palette {
+        if look == Design::Xcode {
             return Palette::xcode_look(dark, accent);
+        }
+        if look == Design::Studio {
+            return Palette::studio_look(dark, accent);
         }
         let m = material::scheme([accent.r(), accent.g(), accent.b()], dark);
         let (error, warning, success, syntax) = if dark {
@@ -149,6 +181,7 @@ impl Palette {
         Palette {
             dark,
             xcode: false,
+            studio: false,
             sidebar: c(m.surface_container_low),
             folder: c(m.primary),
             window: c(m.surface),
@@ -201,6 +234,7 @@ impl Palette {
         Palette {
             dark,
             xcode: true,
+            studio: false,
             sidebar,
             folder: if dark { g(0xa49ad4) } else { g(0x7f73b8) },
             window,
@@ -228,6 +262,58 @@ impl Palette {
             warning: if dark { g(0xffb340) } else { g(0xc96a00) },
             success: if dark { g(0x32d74b) } else { g(0x24a148) },
             current_line: alpha(text, if dark { 0x0d } else { 0x09 }),
+            syntax,
+        }
+    }
+
+    // the yourmeow studio: ink surfaces with a warm accent, crisper shapes and a quiet syntax theme
+    fn studio_look(dark: bool, accent: Color32) -> Palette {
+        let m = material::scheme([accent.r(), accent.g(), accent.b()], dark);
+        let g = |v: u32| rgb((v >> 16) as u8, (v >> 8) as u8, v as u8);
+        let (window, sidebar, card, raised, raised_high, field, border, text, dim, faint) = if dark {
+            (g(0x0e1014), g(0x0b0d11), g(0x141820), g(0x171b23), g(0x1e232d), g(0x1b2029), g(0x2a313d), g(0xeceff4), g(0xa4adba), g(0x6c7585))
+        } else {
+            (g(0xf2efe9), g(0xeae6de), g(0xfbf9f5), g(0xf7f4ee), g(0xf0ece4), g(0xe9e4da), g(0xd6d0c4), g(0x1c1f24), g(0x5e6570), g(0x969da7))
+        };
+        let soft = widgets_mix(window, accent, if dark { 0.26 } else { 0.15 });
+        let linear = egui::Rgba::from(accent);
+        let luminance = 0.2126 * linear.r() + 0.7152 * linear.g() + 0.0722 * linear.b();
+        let syntax = if dark {
+            Syntax { plain: g(0xd8dee9), keyword: g(0xff8a65), string: g(0xa5d6a7), number: g(0xffd54f), comment: g(0x7f8a99), ty: g(0x7fd1c1), func: g(0xe6c07b), preproc: g(0xc792ea), attr: g(0x82aaff), key: g(0x82aaff) }
+        } else {
+            Syntax { plain: g(0x1c1f24), keyword: g(0xb33a1d), string: g(0x2e7d32), number: g(0x9a6b00), comment: g(0x7a828c), ty: g(0x00695c), func: g(0x7a4e00), preproc: g(0x7b1fa2), attr: g(0x0d47a1), key: g(0x0d47a1) }
+        };
+        Palette {
+            dark,
+            xcode: false,
+            studio: true,
+            sidebar,
+            folder: accent,
+            window,
+            card,
+            field,
+            border,
+            text,
+            dim,
+            faint,
+            accent,
+            on_accent: if luminance > 0.179 { Color32::BLACK } else { Color32::WHITE },
+            accent_soft: soft,
+            on_accent_soft: text,
+            primary_container: soft,
+            on_primary_container: text,
+            tertiary: c(m.tertiary),
+            tertiary_container: c(m.tertiary_container),
+            on_tertiary_container: c(m.on_tertiary_container),
+            error_container: c(m.error_container),
+            on_error_container: c(m.on_error_container),
+            raised,
+            raised_high,
+            hover: alpha(text, 0x14),
+            error: if dark { g(0xff6b6b) } else { g(0xc62828) },
+            warning: if dark { g(0xf2b84b) } else { g(0xa86500) },
+            success: if dark { g(0x63d68b) } else { g(0x2e7d32) },
+            current_line: alpha(text, if dark { 0x0c } else { 0x08 }),
             syntax,
         }
     }
@@ -261,8 +347,8 @@ fn visuals(p: &Palette) -> egui::Visuals {
     v.code_bg_color = p.field;
     v.hyperlink_color = p.accent;
     // material 3 shapes: dialogs extra large, menus and fields medium
-    v.window_corner_radius = CornerRadius::same(if p.xcode { 10 } else { 28 });
-    v.menu_corner_radius = CornerRadius::same(if p.xcode { 7 } else { 14 });
+    v.window_corner_radius = CornerRadius::same(radius(if p.xcode { 12 } else { 28 }));
+    v.menu_corner_radius = CornerRadius::same(radius(if p.xcode { 8 } else { 14 }));
     v.window_stroke = Stroke::NONE;
     v.popup_shadow = egui::epaint::Shadow { offset: [0, 6], blur: 18, spread: 0, color: Color32::from_black_alpha(if p.dark { 110 } else { 46 }) };
     v.selection.bg_fill = alpha(p.accent, 0x55);
@@ -271,7 +357,7 @@ fn visuals(p: &Palette) -> egui::Visuals {
     v.widgets.noninteractive.fg_stroke = Stroke::new(1.0, p.text);
     v.widgets.noninteractive.bg_stroke = Stroke::new(1.0, p.border);
     for w in [&mut v.widgets.inactive, &mut v.widgets.hovered, &mut v.widgets.active, &mut v.widgets.open] {
-        w.corner_radius = CornerRadius::same(if p.xcode { 5 } else { 12 });
+        w.corner_radius = CornerRadius::same(radius(if p.xcode { 6 } else { 12 }));
         w.fg_stroke = Stroke::new(1.0, p.text);
         w.expansion = 0.0;
     }
@@ -363,7 +449,9 @@ pub fn install(ctx: &egui::Context, settings: &Settings) {
 
 // the mode and the accent take effect at once, the visuals of both themes are rebuilt
 pub fn apply(ctx: &egui::Context, a: &Appearance) {
-    XCODE.with(|x| x.set(a.design == Design::Xcode));
+    DESIGN.with(|d| d.set(a.design));
+    CORNERS.with(|c| c.set(a.corners));
+    BACKDROP.with(|b| b.set(a.backdrop));
     ctx.data_mut(|d| d.insert_temp(Id::unique("meow-backdrop-blur"), a.backdrop_blur));
     ctx.set_theme(match a.mode {
         Mode::System => ThemePreference::System,
@@ -396,6 +484,83 @@ pub fn apply(ctx: &egui::Context, a: &Appearance) {
         });
     }
     ctx.request_repaint();
+}
+
+// the backdrop setting: a flat window, an accent wash, or a faint blueprint grid. it is painted by the
+// screen itself, before its cards, so the gaps between them carry the look
+pub fn paint_backdrop(ui: &egui::Ui, rect: Rect) {
+    let style = backdrop();
+    if style == Backdrop::Solid || rect.width() <= 0.0 || rect.height() <= 0.0 {
+        return;
+    }
+    let p = Palette::of(ui);
+    let painter = ui.painter();
+    match style {
+        Backdrop::Glow => {
+            let top = crate::widgets::mix(p.window, p.accent, if p.dark { 0.18 } else { 0.11 });
+            let bottom = if p.dark { Color32::from_rgb(0x08, 0x0a, 0x0d) } else { p.window };
+            let mut mesh = egui::epaint::Mesh::default();
+            mesh.colored_vertex(rect.left_top(), top);
+            mesh.colored_vertex(rect.right_top(), top);
+            mesh.colored_vertex(rect.right_bottom(), bottom);
+            mesh.colored_vertex(rect.left_bottom(), bottom);
+            mesh.add_triangle(0, 1, 2);
+            mesh.add_triangle(0, 2, 3);
+            painter.add(egui::Shape::mesh(mesh));
+            // a soft ember behind the wordmark, a triangle fan that fades to nothing at its rim
+            let center = rect.center_top() + egui::vec2(0.0, rect.height() * 0.2);
+            let base = (rect.width().min(rect.height()) * 0.62).max(150.0);
+            let heart = Color32::from_rgba_unmultiplied(p.accent.r(), p.accent.g(), p.accent.b(), if p.dark { 26 } else { 16 });
+            let rim = Color32::from_rgba_unmultiplied(p.accent.r(), p.accent.g(), p.accent.b(), 0);
+            let mut glow = egui::epaint::Mesh::default();
+            glow.colored_vertex(center, heart);
+            for i in 0..=48 {
+                let a = std::f32::consts::TAU * i as f32 / 48.0;
+                glow.colored_vertex(center + egui::vec2(a.cos(), a.sin()) * base, rim);
+            }
+            for i in 0..48 {
+                glow.add_triangle(0, 1 + i, 2 + i);
+            }
+            painter.add(egui::Shape::mesh(glow));
+        }
+        Backdrop::Grid => {
+            painter.rect_filled(rect, 0.0, p.window);
+            let line = Color32::from_rgba_unmultiplied(p.border.r(), p.border.g(), p.border.b(), if p.dark { 70 } else { 90 });
+            let step = 30.0;
+            let mut x = rect.left();
+            while x <= rect.right() {
+                painter.line_segment([egui::pos2(x, rect.top()), egui::pos2(x, rect.bottom())], Stroke::new(1.0, line));
+                x += step;
+            }
+            let mut y = rect.top();
+            while y <= rect.bottom() {
+                painter.line_segment([egui::pos2(rect.left(), y), egui::pos2(rect.right(), y)], Stroke::new(1.0, line));
+                y += step;
+            }
+        }
+        Backdrop::Solid => {}
+    }
+}
+
+// the slim accent line that sits under the toolbar in the studio design
+pub fn paint_accent_line(ui: &egui::Ui, rect: Rect) {
+    if !studio() {
+        return;
+    }
+    let p = Palette::of(ui);
+    let mut mesh = egui::epaint::Mesh::default();
+    let clear = Color32::from_rgba_unmultiplied(p.accent.r(), p.accent.g(), p.accent.b(), 0);
+    mesh.colored_vertex(rect.left_top(), clear);
+    mesh.colored_vertex(rect.center_top(), p.accent);
+    mesh.colored_vertex(rect.right_top(), clear);
+    mesh.colored_vertex(rect.left_bottom(), clear);
+    mesh.colored_vertex(rect.center_bottom(), p.accent);
+    mesh.colored_vertex(rect.right_bottom(), clear);
+    mesh.add_triangle(0, 1, 4);
+    mesh.add_triangle(0, 4, 3);
+    mesh.add_triangle(1, 2, 5);
+    mesh.add_triangle(1, 5, 4);
+    ui.painter().add(egui::Shape::mesh(mesh));
 }
 
 pub fn backdrop_blur(ctx: &egui::Context) -> bool {

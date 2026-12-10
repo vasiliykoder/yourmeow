@@ -5,7 +5,7 @@
 #   BINARY  the executable to package
 #   cli     yourmeow, terminal application
 #   gui     yourmeow-gui, desktop application
-#   TAG     release tag, for example v3.0.3
+#   TAG     release tag, for example v3.0.4
 #   ARCH    x86_64 or aarch64
 #
 # APPIMAGETOOL must point at an appimagetool AppImage. the result is written to

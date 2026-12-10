@@ -37,6 +37,10 @@ pub struct Appearance {
     pub saturation: f32,
     pub brightness: f32,
     pub design: Design,
+    // the shape of the cards, the dialogs and the controls
+    pub corners: Corners,
+    // what is drawn behind the floating panes
+    pub backdrop: Backdrop,
     pub reduce_motion: bool,
     pub backdrop_blur: bool,
 }
@@ -58,13 +62,23 @@ pub const PRESETS: [(f32, f32); 10] = [
     (0.0, 0.0),
 ];
 
-// the app starts red
-pub const DEFAULT_PRESET: usize = 2;
+// the app starts ember, the warm orange of the paw
+pub const DEFAULT_PRESET: usize = 3;
 
 impl Default for Appearance {
     fn default() -> Self {
         let (hue, saturation) = PRESETS[DEFAULT_PRESET];
-        Appearance { mode: Mode::System, hue, saturation, brightness: 1.0, design: Design::Material, reduce_motion: false, backdrop_blur: true }
+        Appearance {
+            mode: Mode::Dark,
+            hue,
+            saturation,
+            brightness: 1.0,
+            design: Design::Studio,
+            corners: Corners::Soft,
+            backdrop: Backdrop::Glow,
+            reduce_motion: false,
+            backdrop_blur: true,
+        }
     }
 }
 
@@ -176,13 +190,29 @@ macro_rules! word_enum {
     };
 }
 
-// the look of the window: material 3 with rounded floating panes and springs, or the flat panes of xcode
-word_enum!(Design { Material => "material", Xcode => "xcode" });
+// the look of the window: the warm yourmeow studio, material 3 with rounded floating panes and springs,
+// or the flat panes of xcode
+word_enum!(Design { Studio => "studio", Material => "material", Xcode => "xcode" });
+// the shape of the corners: crisp, softly rounded, or pill-like
+word_enum!(Corners { Sharp => "sharp", Soft => "soft", Round => "round" });
+// what sits behind the floating panes: flat color, an accent glow, or a faint blueprint grid
+word_enum!(Backdrop { Solid => "solid", Glow => "glow", Grid => "grid" });
 // the font of the interface, the code panel and the terminal keep a monospace one
 word_enum!(UiFont { Rubik => "rubik", System => "system" });
 // how much room the rows of the navigators and the spacing of the controls take
 word_enum!(Density { Compact => "compact", Regular => "regular", Comfortable => "comfortable" });
 word_enum!(CursorStyle { Block => "block", Bar => "bar", Underline => "underline" });
+
+impl Design {
+    // a preset also sets the shape that belongs to it, the corners stay adjustable afterwards
+    pub fn corners(self) -> Corners {
+        match self {
+            Design::Studio => Corners::Soft,
+            Design::Material => Corners::Round,
+            Design::Xcode => Corners::Sharp,
+        }
+    }
+}
 
 impl Density {
     pub fn row_height(self) -> f32 {
@@ -323,6 +353,9 @@ impl Settings {
 
 pub fn parse(text: &str) -> Settings {
     let mut s = Settings::default();
+    // a file written before the studio became the default keeps the old material preset only when it
+    // also carries the newer keys; otherwise it is lifted to the new look once
+    let has_shape = text.contains("corners=") || text.contains("backdrop=");
     let a = &mut s.appearance;
     for line in text.lines() {
         let Some((key, value)) = line.split_once('=') else { continue };
@@ -348,6 +381,8 @@ pub fn parse(text: &str) -> Settings {
             "language" => s.locale = Locale::parse(value.trim()).unwrap_or(s.locale),
             "mode" => a.mode = Mode::parse(value.trim()).unwrap_or(a.mode),
             "design" => a.design = Design::parse(value.trim()).unwrap_or(a.design),
+            "corners" => a.corners = Corners::parse(value.trim()).unwrap_or(a.corners),
+            "backdrop" => a.backdrop = Backdrop::parse(value.trim()).unwrap_or(a.backdrop),
             "reduce_motion" => a.reduce_motion = flag(value).unwrap_or(a.reduce_motion),
             "backdrop_blur" => a.backdrop_blur = flag(value).unwrap_or(a.backdrop_blur),
             "hue" => a.hue = number(value, 0.0, 360.0).unwrap_or(a.hue),
@@ -381,16 +416,25 @@ pub fn parse(text: &str) -> Settings {
             _ => {}
         }
     }
+    if !has_shape && s.appearance.design == Design::Material {
+        // the old default look, replaced once by the studio in its own colors
+        s.appearance = Appearance::default();
+    } else if !has_shape && s.appearance.design == Design::Xcode {
+        // the flat design keeps its crisp corners
+        s.appearance.corners = Design::Xcode.corners();
+    }
     s
 }
 
 pub fn render(s: &Settings) -> String {
     let a = &s.appearance;
     format!(
-        "language={}\nmode={}\ndesign={}\nreduce_motion={}\nbackdrop_blur={}\nhue={:.2}\nsaturation={:.3}\nbrightness={:.3}\nui_scale={:.2}\nfont_size={:.1}\nline_numbers={}\ncurrent_line={}\ninline_issues={}\nsave_before_build={}\njobs={}\ncache={}\nverbose={}\nreopen_last={}\nui_font={}\ndensity={}\nshow_status_bar={}\nshow_breadcrumbs={}\nword_wrap={}\ntab_spaces={}\nautosave_secs={}\ntrim_on_save={}\nfinal_newline={}\nterm_font_size={:.1}\nterm_scrollback={}\nterm_cursor={}\nclear_log_on_build={}\nopen_log_on_build={}\nfocus_issues_on_failure={}\nbrighton_source={}\nbrighton_swift={}\nbrighton_storage={}\nbrighton_disk_gib={}\nbrighton_device_scale={}\nbrighton_terminal_font_size={}\n",
+        "language={}\nmode={}\ndesign={}\ncorners={}\nbackdrop={}\nreduce_motion={}\nbackdrop_blur={}\nhue={:.2}\nsaturation={:.3}\nbrightness={:.3}\nui_scale={:.2}\nfont_size={:.1}\nline_numbers={}\ncurrent_line={}\ninline_issues={}\nsave_before_build={}\njobs={}\ncache={}\nverbose={}\nreopen_last={}\nui_font={}\ndensity={}\nshow_status_bar={}\nshow_breadcrumbs={}\nword_wrap={}\ntab_spaces={}\nautosave_secs={}\ntrim_on_save={}\nfinal_newline={}\nterm_font_size={:.1}\nterm_scrollback={}\nterm_cursor={}\nclear_log_on_build={}\nopen_log_on_build={}\nfocus_issues_on_failure={}\nbrighton_source={}\nbrighton_swift={}\nbrighton_storage={}\nbrighton_disk_gib={}\nbrighton_device_scale={}\nbrighton_terminal_font_size={}\n",
         s.locale.code(),
         a.mode.word(),
         a.design.word(),
+        a.corners.word(),
+        a.backdrop.word(),
         a.reduce_motion,
         a.backdrop_blur,
         a.hue,
@@ -457,11 +501,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_default_accent_is_red() {
+    fn the_default_accent_is_ember() {
         let a = Appearance::default();
         let c = a.accent();
-        assert_eq!(hex_of(a.hue, a.saturation, a.brightness), "BE342F");
-        assert!(c.r() > 150 && c.g() < 70 && c.b() < 70, "{:?}", c);
+        assert_eq!(hex_of(a.hue, a.saturation, a.brightness), "BE6122");
+        assert!(c.r() > 150 && c.g() > 60 && c.g() < 130 && c.b() < 70, "{:?}", c);
+    }
+
+    #[test]
+    fn the_default_look_is_the_studio() {
+        let a = Appearance::default();
+        assert_eq!((a.design, a.corners, a.backdrop, a.mode), (Design::Studio, Corners::Soft, Backdrop::Glow, Mode::Dark));
     }
 
     #[test]
@@ -525,7 +575,7 @@ mod tests {
     #[test]
     fn settings_text_round_trip() {
         let s = Settings {
-            appearance: Appearance { mode: Mode::Light, hue: 337.0, saturation: 0.8, brightness: 0.6, design: Design::Xcode, reduce_motion: true, backdrop_blur: false },
+            appearance: Appearance { mode: Mode::Light, hue: 337.0, saturation: 0.8, brightness: 0.6, design: Design::Xcode, corners: Corners::Sharp, backdrop: Backdrop::Grid, reduce_motion: true, backdrop_blur: false },
             ui_scale: 1.25,
             font_size: 14.0,
             line_numbers: false,
@@ -553,6 +603,17 @@ mod tests {
         let a = s.appearance;
         assert_eq!((a.hue, a.saturation, a.brightness), (360.0, 0.0, 1.0));
         assert_eq!((s.ui_scale, s.font_size, s.jobs), (UI_SCALE.1, FONT_SIZE.0, MAX_JOBS));
+    }
+
+    #[test]
+    fn an_old_material_file_is_lifted_to_the_studio_once() {
+        let old = "mode=light\ndesign=material\nhue=212.00\nsaturation=0.760\nbrightness=0.600\n";
+        assert_eq!(parse(old).appearance, Appearance::default());
+        // a file that already carries the shape keys keeps the chosen material look
+        let kept = format!("design=material\ncorners=round\nbackdrop=solid\n{old}");
+        assert_eq!(parse(&kept).appearance.design, Design::Material);
+        // xcode was a deliberate choice and is left alone
+        assert_eq!(parse("design=xcode\nmode=light\n").appearance.design, Design::Xcode);
     }
 
     #[test]
@@ -605,6 +666,15 @@ mod tests {
         }
         for f in UiFont::ALL {
             assert_eq!(UiFont::parse(f.word()), Some(*f));
+        }
+        for c in Corners::ALL {
+            assert_eq!(Corners::parse(c.word()), Some(*c));
+        }
+        for b in Backdrop::ALL {
+            assert_eq!(Backdrop::parse(b.word()), Some(*b));
+        }
+        for d in Design::ALL {
+            assert_eq!(Design::parse(d.word()), Some(*d));
         }
         assert!(Density::Compact.row_height() < Density::Regular.row_height() && Density::Regular.row_height() < Density::Comfortable.row_height());
         assert!(Density::Compact.gap() < Density::Comfortable.gap());

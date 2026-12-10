@@ -90,6 +90,10 @@ impl App {
             }
         });
 
+        if crate::theme::studio() {
+            let line = Rect::from_min_size(pos2(bar.left(), bar.bottom() - 2.0), vec2(bar.width(), 2.0));
+            crate::theme::paint_accent_line(ui, line);
+        }
         let ctx = ui.ctx().clone();
         match act {
             Some(Act::Run) => self.start_build(&ctx),
@@ -117,7 +121,7 @@ impl App {
             let v = ui.visuals_mut();
             v.widgets.inactive.weak_bg_fill = p.field;
             v.widgets.inactive.bg_fill = p.field;
-            let radius = CornerRadius::same(if p.xcode { 8 } else { 14 });
+            let radius = CornerRadius::same(if p.xcode { 8 } else { crate::theme::radius(14) });
             v.widgets.inactive.corner_radius = radius;
             v.widgets.hovered.corner_radius = radius;
             v.widgets.open.corner_radius = radius;
@@ -180,7 +184,7 @@ impl App {
         }
         let painter = ui.painter_at(rect);
         let hover = motion::animate_bool(ui.ctx(), response.id, response.hovered(), Spring::SMOOTH);
-        let radius = CornerRadius::same(if p.xcode { 9 } else { 16 });
+        let radius = CornerRadius::same(if p.xcode { 9 } else { crate::theme::radius(16) });
         painter.rect_filled(rect, radius, widgets::mix(p.field, p.raised_high, hover * 0.65));
         painter.rect_stroke(rect, radius, Stroke::new(1.0, p.border), egui::StrokeKind::Inside);
 
