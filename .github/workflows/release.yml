@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag to publish (for example v3.0.4)."
+        description: "Tag to publish (for example v3.1.0)."
         required: true
         type: string
 
@@ -111,7 +111,7 @@ jobs:
         run: |
           sh scripts/package-appimage.sh bin/x86_64/yourmeow cli "$TAG" x86_64
           sh scripts/package-appimage.sh bin/aarch64/yourmeow cli "$TAG" aarch64
-          sh scripts/package-appimage.sh gui/target/release/meow gui "$TAG" x86_64
+          sh scripts/package-appimage.sh gui/target/release/meow gui "$TAG" x86_64 bin/x86_64/yourmeow
       - uses: actions/upload-artifact@v4
         with:
           name: appimage

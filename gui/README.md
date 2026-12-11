@@ -1,6 +1,6 @@
-# meow
+# yourmeow
 
-graphical shell for meow, written in rust with egui. it links the `meow` library, so a build here runs the same planner, scheduler and object cache as the command line.
+graphical shell for yourmeow, written in rust with egui. it links the `meow` library, so a build here runs the same planner, scheduler and object cache as the command line. the binary built here is named `meow`; the release packages it as `yourmeow-gui`.
 
 this fork attaches a ready-to-run `yourmeow-gui-vX.Y.Z-linux-x86_64.AppImage` to every release, so the shell can be opened without a rust toolchain: `chmod +x` it and run it. the sections below describe building from source.
 
@@ -39,8 +39,21 @@ and terminals. build and clean are available for projects with a manifest. **Ope
 - viewer for pictures (png, jpeg, gif, webp, bmp, tiff), a player for video and audio through the ffmpeg, ffprobe and ffplay of the system (frames over a pipe, sound from ffplay, seek bar), a card with the system opener for binary files and when ffmpeg is missing
 - editor with highlighting for toml, c family, swift, rust, go and shell, saves with the mode of the old file. the active tab stays visible and the tab list shows paths relative to the project
 - inspector with the slices a target builds and the ios releases they run on
+- command palette (`ctrl+k`) with every action and open file behind one fuzzy filter, and global search (`ctrl+shift+f`) across the text and names of the whole project. enter opens the line in the editor. both keep working while a terminal has the keyboard
+- build theater (`ctrl+shift+b`): every step of the last build on one clock, the wall time and step time, built and reused counts, parallelism and the critical path
+- dependency graph (`ctrl+shift+g`): targets, steps and packages in columns by depth, colored by the last build, with drag to pan, the wheel to zoom and a fit button
+- smart diagnostics: every error and warning gets a plain-language next step below it and in the step inspector; the first error leads when a build has several
+- theme studio (`ctrl+alt+t`): accent, design, mode, corners and backdrop with a live preview, a match-the-logo button and a theme file to save or load
+- size map (`ctrl+alt+u`): a squarish treemap of a built deb, ipa or `.app`; a deb is unpacked through its data member, an ipa read from its zip directory, and the real sizes are shown
+- release center (`ctrl+alt+r`): the packages, their sizes and hashes, the newest changelog section as notes, `SHA256SUMS`, and the `gh release create` that runs in the project folder
+- device lab (`ctrl+alt+d`): the guests brighton can boot, the iPhone 4S target, and open brighton or install the newest package in one click
+- a desktop notification when a build succeeds, fails or is stopped, with an optional system sound. the switches live in the build settings
+- the Tools menu in the toolbar holds the palette, the search and the seven pages
 
-default shortcuts: `ctrl+b` build, `ctrl+.` stop, `ctrl+s` save, `ctrl+w` close tab, `ctrl+0` navigator, `ctrl+alt+0` inspector, `ctrl+shift+y` bottom panel, `ctrl+shift+k` clean, `ctrl+,` settings, ``ctrl+` `` terminal. the command key on macos. they can be changed in the settings.
+default shortcuts: `ctrl+b` build, `ctrl+.` stop, `ctrl+s` save, `ctrl+w` close tab, `ctrl+0` navigator, `ctrl+alt+0` inspector, `ctrl+shift+y` bottom panel, `ctrl+shift+k` clean, `ctrl+,` settings, ``ctrl+` `` terminal, `ctrl+k` palette, `ctrl+shift+f`
+global search, `ctrl+shift+b` build theater, `ctrl+shift+g` dependency graph, `ctrl+alt+t` theme
+studio, `ctrl+alt+r` release center, `ctrl+alt+u` size map, `ctrl+alt+d` device lab. the command key
+on macos. they can be changed in the settings.
 
 ## brighton
 
@@ -54,11 +67,11 @@ the bottom panel holds the build log and any number of terminals, each a real sh
 
 the gear at the bottom of the left rail, or `ctrl+,`, opens the settings. a search box filters them across the categories and every change takes effect and is saved at once.
 
-- appearance: yourmeow Studio, Material You or Xcode, the corner shape (sharp, soft or round), the backdrop (solid, accent glow or grid), color theme (system, dark or light), any accent color, interface size and row density. reduce motion and switch off backdrop blur, the status bar or the path above the editor. the studio is the default: ink surfaces, an ember accent, a soft glow behind the welcome screen and crisper cards. choosing a preset moves the corners to that preset, then every part stays adjustable on its own
+- appearance: yourmeow Studio, Material You or Xcode, the corner shape (sharp, soft or round), the backdrop (solid, accent glow or grid), color theme (system, dark or light), any accent color, interface size and row density. reduce motion and switch off backdrop blur, the status bar or the path above the editor. the studio is the default: ink surfaces, an ember accent, a soft glow behind the welcome screen and crisper cards. choosing a preset moves the corners to that preset, then every part stays adjustable on its own. **Theme Studio** opens the same controls with a live preview and saves the result as a theme file
 - fonts: code size and interface font (rubik or the egui default)
 - text editing: line numbers, current line highlight, diagnostics at the end of a line, wrapping of long lines, what the tab key writes (a tab character or 2, 4 or 8 spaces), autosave after a delay, trimming trailing whitespace and ending the file with a newline when it is saved
 - terminal: font size, lines of history, cursor shape
-- build: save before building, parallel jobs (auto is one per processor), object cache, printing every command into the log, clearing the log before a build, showing the log when a build starts, showing the issues when a build fails
+- build: save before building, parallel jobs (auto is one per processor), object cache, printing every command into the log, clearing the log before a build, showing the log when a build starts, showing the issues when a build fails, a desktop notification when a build ends and a sound with it
 - environment: variables set for every build, plan and clean of the window and for terminals opened afterwards. `SHELL` there chooses the shell of new terminals
 - key bindings: every shortcut of the window can be changed. click a shortcut and press the new keys, a shortcut needs the command key or a function key and one that another action uses is refused. only the changes are written, to `keys` next to `settings`
 - general: interface language (english, russian, simplified chinese, or japanese), and whether to reopen the last project when none is given
@@ -86,9 +99,11 @@ opens without focus and ignores keyboard and mouse input. this mode requires a d
 set `MEOW_GUI_SHOT_STEPS` to a comma-separated list. use `compact` for a 760 × 480 window,
 `build` to build before capture, `plan` or `issues` to select a navigator, `terminal` for
 a sample terminal session, and `markdown` to preview the active Markdown file. `welcome`
-captures the welcome screen and `about` opens the About dialog. settings pages use `settings`, `settings-general`,
-`settings-editor`, `settings-fonts`, `settings-keys`, `settings-terminal`, `settings-build`,
-`settings-env` or `settings-brighton`.
+captures the welcome screen and `about` opens the About dialog. tool pages use `palette`, `search`,
+`theater`, `graph`, `studio`, `sizemap`, `release` or `devicelab`; the pages that need a package
+(`theater`, `sizemap`, `release`, `devicelab`) build the project first when it has a manifest. settings pages use `settings`, `settings-general`, `settings-editor`,
+`settings-fonts`, `settings-keys`, `settings-terminal`, `settings-build`, `settings-env` or
+`settings-brighton`.
 
 ## third party
 

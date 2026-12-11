@@ -47,7 +47,7 @@ impl App {
             && (!self.has_manifest()
                 || (!self.work.plan.loading && (self.work.plan.view.is_some() || self.work.plan.error.is_some())));
         let ready = shot.has("welcome") || self.brighton.open || project_ready;
-        let build = shot.has("build") && self.has_manifest();
+        let build = ["build", "theater", "sizemap", "release", "devicelab"].iter().any(|step| shot.has(step)) && self.has_manifest();
         if !ready || shot.frames < 8 {
             self.shot = Some(shot);
             return;
@@ -96,6 +96,37 @@ impl App {
         }
         if shot.has("about") {
             self.show_about = true;
+        }
+        if shot.has("palette") {
+            self.palette.open = true;
+            self.palette.mode = crate::palette::Mode::All;
+            self.palette.query = "build".to_string();
+        }
+        if shot.has("search") {
+            self.palette.search();
+            self.palette.query = "meow".to_string();
+        }
+        if shot.has("theater") {
+            self.theater.open = true;
+        }
+        if shot.has("graph") {
+            self.graph.open = true;
+        }
+        if shot.has("studio") {
+            self.studio.begin(self.settings.appearance);
+        }
+        if shot.has("sizemap") {
+            self.sizemap.open = true;
+            self.sizemap.scanned = None;
+            self.sizemap.error = None;
+        }
+        if shot.has("release") {
+            if let Some(project) = &self.work.project {
+                self.release.begin(project);
+            }
+        }
+        if shot.has("devicelab") {
+            self.device_lab.open = true;
         }
         for (step, tab) in [("settings", 1), ("settings-editor", 2), ("settings-fonts", 3), ("settings-keys", 4), ("settings-terminal", 5), ("settings-build", 6), ("settings-env", 7), ("settings-general", 0), ("settings-brighton", 8)] {
             if shot.has(step) {

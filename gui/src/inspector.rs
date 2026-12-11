@@ -1,6 +1,6 @@
 use crate::locale::tr;
 use crate::app::{App, Selection, StepState};
-use crate::diag::Severity;
+use crate::diag::{self, Severity};
 use crate::highlight;
 use crate::project::{Kind, Project};
 use crate::theme::Palette;
@@ -227,6 +227,9 @@ impl App {
                         badge(ui, text, color);
                         ui.label(RichText::new(format!("line {}: {}", i.line, i.message)).size(12.0));
                     });
+                    let advice = diag::advise(i);
+                    ui.label(RichText::new(advice.detail).size(11.0).color(p.faint));
+                    ui.add_space(4.0);
                 }
             });
         }
@@ -260,6 +263,21 @@ impl App {
             section(ui, tr("Waits For"), |ui| {
                 for l in labels {
                     ui.label(RichText::new(l).size(12.0));
+                }
+            });
+        }
+        let step_issues: Vec<_> = self.work.issues.iter().filter(|i| i.step == step.label).cloned().collect();
+        if !step_issues.is_empty() {
+            section(ui, "Diagnosis", |ui| {
+                if let Some(advice) = diag::build_advice(&step_issues) {
+                    let color = match advice.hint {
+                        diag::Hint::Fix => p.accent,
+                        diag::Hint::Check => p.warning,
+                        diag::Hint::Wait => p.dim,
+                        diag::Hint::Info => p.success,
+                    };
+                    ui.label(RichText::new(&advice.title).size(12.0).strong().color(color));
+                    ui.label(RichText::new(&advice.detail).size(11.5).color(p.dim));
                 }
             });
         }

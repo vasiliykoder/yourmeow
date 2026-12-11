@@ -1,5 +1,43 @@
 # Changelog
 
+## [3.1.0] - 2026-12-11
+
+### Added
+
+- a command palette (`ctrl+k`): every action and every open file behind one fuzzy filter, with the
+  shortcut beside each command.
+- global project search (`ctrl+shift+f`): text and file names across the whole project, the line is
+  shown, enter opens it in the editor. palette and search stay available while a terminal has the
+  keyboard.
+- the build theater (`ctrl+shift+b`): every step of the last build on one clock, the time it took,
+  cache and reuse counts, the parallelism and the critical path.
+- desktop notifications when a build succeeds, fails or is stopped, with an optional sound. the
+  best system tool is used (`notify-send`, `osascript`, a Windows toast, `canberra-gtk-play` or
+  `paplay`), no new dependency.
+- smart diagnostics: each error and warning gets a short plain-language next step, shown below the
+  issue and in the step inspector, with the first error leading when there are several.
+- the dependency graph (`ctrl+shift+g`): targets, steps and packages in columns by depth, pan,
+  wheel zoom and a fit button, colored by what the last build did.
+- the theme studio (`ctrl+alt+t`): accent, design, mode, corners and backdrop on one page with a
+  live preview, a match-the-logo button and a theme file that can be saved and loaded.
+- the size map (`ctrl+alt+u`): a squarified treemap of a built deb, ipa or `.app`. a deb is unpacked
+  through its data member, an ipa read from its zip directory, and the real file sizes are shown.
+- the release center (`ctrl+alt+r`): the packages of the project, their sizes and hashes, the
+  newest changelog section as notes and the exact `gh release create` command, run in the project
+  folder. `SHA256SUMS` is written next to the project.
+- the device lab (`ctrl+alt+d`): the guests brighton can boot today, the iPhone 4S target, and one
+  button to open brighton or install the newest package.
+- the desktop AppImage now also carries the `yourmeow` command line tool, so builds, packaging and
+  release checks run from the window without a second install.
+- `MEOW_SELF` names the binary the internal pack and verify commands run with; the window sets it
+  to the tool beside it and otherwise the running executable is used.
+
+### Changed
+
+- the desktop shell has a Tools menu with the palette, the search and the seven new pages, and the
+  appearance settings gain the notification switches and a Theme Studio button.
+- the key map grows from 14 to 22 actions; every new shortcut can be rebound like the others.
+
 ## [3.0.4] - 2026-12-10
 
 ### Added

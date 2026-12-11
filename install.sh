@@ -2,7 +2,7 @@
 # Install a prebuilt yourmeow release.
 #
 #   curl -fsSL https://raw.githubusercontent.com/vasiliykoder/yourmeow/main/install.sh | sh
-#   curl -fsSL .../install.sh | sh -s -- v3.0.4
+#   curl -fsSL .../install.sh | sh -s -- v3.1.0
 #   PREFIX=/usr/local sh install.sh
 #
 # there is also a self-contained .AppImage on the releases page, and

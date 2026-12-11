@@ -10,7 +10,7 @@ pub enum Mode {
 }
 
 impl Mode {
-    fn word(self) -> &'static str {
+    pub fn word(self) -> &'static str {
         match self {
             Mode::System => "system",
             Mode::Dark => "dark",
@@ -18,7 +18,7 @@ impl Mode {
         }
     }
 
-    fn parse(s: &str) -> Option<Mode> {
+    pub fn parse(s: &str) -> Option<Mode> {
         match s {
             "system" => Some(Mode::System),
             "dark" => Some(Mode::Dark),
@@ -301,6 +301,10 @@ pub struct Settings {
     pub open_log_on_build: bool,
     // after a failed build with errors, show the issue list
     pub focus_issues_on_failure: bool,
+    // a desktop notification when a build ends, even while another window has the focus
+    pub notify_on_build: bool,
+    // a bell with the notification, for the builds that take minutes
+    pub notify_sound: bool,
 }
 
 pub const UI_SCALE: (f32, f32) = (0.75, 1.75);
@@ -341,6 +345,8 @@ impl Default for Settings {
             clear_log_on_build: true,
             open_log_on_build: true,
             focus_issues_on_failure: true,
+            notify_on_build: true,
+            notify_sound: false,
         }
     }
 }
@@ -413,6 +419,8 @@ pub fn parse(text: &str) -> Settings {
             "clear_log_on_build" => s.clear_log_on_build = flag(value).unwrap_or(s.clear_log_on_build),
             "open_log_on_build" => s.open_log_on_build = flag(value).unwrap_or(s.open_log_on_build),
             "focus_issues_on_failure" => s.focus_issues_on_failure = flag(value).unwrap_or(s.focus_issues_on_failure),
+            "notify_on_build" => s.notify_on_build = flag(value).unwrap_or(s.notify_on_build),
+            "notify_sound" => s.notify_sound = flag(value).unwrap_or(s.notify_sound),
             _ => {}
         }
     }
@@ -429,7 +437,7 @@ pub fn parse(text: &str) -> Settings {
 pub fn render(s: &Settings) -> String {
     let a = &s.appearance;
     format!(
-        "language={}\nmode={}\ndesign={}\ncorners={}\nbackdrop={}\nreduce_motion={}\nbackdrop_blur={}\nhue={:.2}\nsaturation={:.3}\nbrightness={:.3}\nui_scale={:.2}\nfont_size={:.1}\nline_numbers={}\ncurrent_line={}\ninline_issues={}\nsave_before_build={}\njobs={}\ncache={}\nverbose={}\nreopen_last={}\nui_font={}\ndensity={}\nshow_status_bar={}\nshow_breadcrumbs={}\nword_wrap={}\ntab_spaces={}\nautosave_secs={}\ntrim_on_save={}\nfinal_newline={}\nterm_font_size={:.1}\nterm_scrollback={}\nterm_cursor={}\nclear_log_on_build={}\nopen_log_on_build={}\nfocus_issues_on_failure={}\nbrighton_source={}\nbrighton_swift={}\nbrighton_storage={}\nbrighton_disk_gib={}\nbrighton_device_scale={}\nbrighton_terminal_font_size={}\n",
+        "language={}\nmode={}\ndesign={}\ncorners={}\nbackdrop={}\nreduce_motion={}\nbackdrop_blur={}\nhue={:.2}\nsaturation={:.3}\nbrightness={:.3}\nui_scale={:.2}\nfont_size={:.1}\nline_numbers={}\ncurrent_line={}\ninline_issues={}\nsave_before_build={}\njobs={}\ncache={}\nverbose={}\nreopen_last={}\nui_font={}\ndensity={}\nshow_status_bar={}\nshow_breadcrumbs={}\nword_wrap={}\ntab_spaces={}\nautosave_secs={}\ntrim_on_save={}\nfinal_newline={}\nterm_font_size={:.1}\nterm_scrollback={}\nterm_cursor={}\nclear_log_on_build={}\nopen_log_on_build={}\nfocus_issues_on_failure={}\nnotify_on_build={}\nnotify_sound={}\nbrighton_source={}\nbrighton_swift={}\nbrighton_storage={}\nbrighton_disk_gib={}\nbrighton_device_scale={}\nbrighton_terminal_font_size={}\n",
         s.locale.code(),
         a.mode.word(),
         a.design.word(),
@@ -465,6 +473,8 @@ pub fn render(s: &Settings) -> String {
         s.clear_log_on_build,
         s.open_log_on_build,
         s.focus_issues_on_failure,
+        s.notify_on_build,
+        s.notify_sound,
         s.brighton.source,
         s.brighton.swift,
         s.brighton.storage,
@@ -641,6 +651,8 @@ mod tests {
             clear_log_on_build: false,
             open_log_on_build: false,
             focus_issues_on_failure: false,
+            notify_on_build: false,
+            notify_sound: true,
             ..Settings::default()
         };
         assert_eq!(parse(&render(&s)), s);

@@ -13,6 +13,7 @@ enum Act {
     Stop,
     Clean,
     Scheme(String, Option<String>),
+    Tool(Action),
 }
 
 impl App {
@@ -20,7 +21,7 @@ impl App {
         let bar = ui.max_rect();
         let p = Palette::of(ui);
         let brighton = crate::brighton::Brighton::available();
-        let button_count = 3 + if p.xcode { 2 } else { 0 } + usize::from(brighton);
+        let button_count = 4 + if p.xcode { 2 } else { 0 } + usize::from(brighton);
         let right_width = button_count as f32 * 36.0 + 6.0;
         let left_width = (bar.width() - right_width - 8.0).clamp(124.0, 306.0);
         let left = Rect::from_min_max(bar.min, pos2(bar.left() + left_width, bar.max.y));
@@ -32,6 +33,17 @@ impl App {
         let center = Rect::from_center_size(pos2(center_x, bar.center().y), vec2(center_width, 32.0));
         let mut act: Option<Act> = None;
         let has_manifest = self.has_manifest();
+        let tools = [
+            (Action::CommandPalette, Icon::Search),
+            (Action::GlobalSearch, Icon::Search),
+            (Action::BuildTheater, Icon::Bolt),
+            (Action::DependencyGraph, Icon::Hub),
+            (Action::ThemeStudio, Icon::Palette),
+            (Action::SizeMap, Icon::Data),
+            (Action::ReleaseCenter, Icon::Public),
+            (Action::DeviceLab, Icon::Computer),
+        ];
+        let tool_labels: Vec<(String, String)> = tools.iter().map(|(action, _)| (action.title().to_string(), self.keymap.label(*action))).collect();
 
         ui.scope_builder(UiBuilder::new().max_rect(left).layout(Layout::left_to_right(Align::Center)), |ui| {
             ui.spacing_mut().item_spacing.x = 2.0;
@@ -63,6 +75,17 @@ impl App {
 
         ui.scope_builder(UiBuilder::new().max_rect(right).layout(Layout::right_to_left(Align::Center)), |ui| {
             ui.spacing_mut().item_spacing.x = 2.0;
+            ui.menu_button(icons::text(Icon::Handyman, 18.0), |ui| {
+                ui.set_min_width(230.0);
+                for ((action, _icon), (label, shortcut)) in tools.iter().zip(tool_labels.iter()) {
+                    let text = RichText::new(format!("{label}    {shortcut}")).size(12.5);
+                    if ui.add(egui::Button::new(text).frame(false)).clicked() {
+                        act = Some(Act::Tool(*action));
+                        ui.close();
+                    }
+                }
+            }).response.on_hover_text("Tools");
+            ui.add_space(2.0);
             if icon_button(ui, Icon::SidebarRight, &format!("{} ({})", tr("Show or hide the inspector"), self.keymap.label(Action::ToggleInspector)), self.work.show_inspector, true).clicked() {
                 self.work.show_inspector = !self.work.show_inspector;
             }
@@ -100,6 +123,7 @@ impl App {
             Some(Act::Stop) => self.stop_build(),
             Some(Act::Clean) => self.clean(&ctx),
             Some(Act::Scheme(name, slice)) => self.set_scheme(&ctx, name, slice),
+            Some(Act::Tool(action)) => self.run_action(action, &ctx),
             None => {}
         }
     }

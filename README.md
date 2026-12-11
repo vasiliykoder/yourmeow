@@ -45,14 +45,14 @@ the installer puts `yourmeow` and the `meow` alias into `~/.local/bin`. use
 `PREFIX=/usr/local sh install.sh` for a system-wide install, or pass a tag to pin a version:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/vasiliykoder/yourmeow/main/install.sh | sh -s -- v3.0.4
+curl -fsSL https://raw.githubusercontent.com/vasiliykoder/yourmeow/main/install.sh | sh -s -- v3.1.0
 ```
 
 manual install:
 
 ```sh
-tar -xzf yourmeow-v3.0.4-linux-x86_64.tar.gz
-install -m 0755 yourmeow-v3.0.4-linux-x86_64/yourmeow ~/.local/bin/yourmeow
+tar -xzf yourmeow-v3.1.0-linux-x86_64.tar.gz
+install -m 0755 yourmeow-v3.1.0-linux-x86_64/yourmeow ~/.local/bin/yourmeow
 ```
 
 Windows: unpack the zip and put `yourmeow.exe` somewhere on `PATH`. the zip also contains
@@ -61,9 +61,9 @@ Windows: unpack the zip and put `yourmeow.exe` somewhere on `PATH`. the zip also
 the Linux AppImages are self-contained; the desktop shell ships the same editor as `gui/`:
 
 ```sh
-chmod +x yourmeow-v3.0.4-linux-x86_64.AppImage
-./yourmeow-v3.0.4-linux-x86_64.AppImage --version
-./yourmeow-gui-v3.0.4-linux-x86_64.AppImage        # open the editor
+chmod +x yourmeow-v3.1.0-linux-x86_64.AppImage
+./yourmeow-v3.1.0-linux-x86_64.AppImage --version
+./yourmeow-gui-v3.1.0-linux-x86_64.AppImage        # open the editor
 ```
 
 once installed, `yourmeow update` replaces the running binary with the latest release after
@@ -72,7 +72,7 @@ checking it against `SHA256SUMS`:
 ```sh
 yourmeow update --check                         # only report
 yourmeow update                                 # install the latest release
-yourmeow update --version v3.0.4 --to /tmp/yourmeow   # pin a tag, write elsewhere
+yourmeow update --version v3.1.0 --to /tmp/yourmeow   # pin a tag, write elsewhere
 ```
 
 ## use
@@ -93,6 +93,28 @@ yourmeow about                          # version, credits and links
 config files are still called `meow.toml` and the environment variables are still `MEOW_*`, so
 projects and scripts written for meow work unchanged. `yourmeow` and the `meow` alias are the same
 binary.
+
+## desktop tools
+
+the desktop shell carries ten tools on top of the editor. the palette and search also work while a
+terminal has the keyboard.
+
+| tool | shortcut | what it shows |
+| --- | --- | --- |
+| command palette | `ctrl+k` | every action and every open file, filtered as you type |
+| global search | `ctrl+shift+f` | text and file names across the whole project, with a jump to the line |
+| build theater | `ctrl+shift+b` | every step of the last build on one clock, with the critical path |
+| dependency graph | `ctrl+shift+g` | what waits for what, in columns by depth, with pan and zoom |
+| smart diagnostics | | a plain-language next step under each error and warning |
+| theme studio | `ctrl+alt+t` | accent, design, corners and backdrop, live, saved as a theme file |
+| size map | `ctrl+alt+u` | a treemap of a deb, an ipa or an `.app`, down to the files inside |
+| release center | `ctrl+alt+r` | the built packages, their hashes, the notes and one `gh release create` |
+| device lab | `ctrl+alt+d` | the guests brighton can boot and install of the newest package |
+| build notifications | | a desktop notification and an optional sound when a build ends |
+
+the desktop build notification is on in the settings, the sound is off. packaging runs the
+command line tool beside the window, so a release archive or AppImage builds and verifies packages
+without a second install.
 
 ## slices
 

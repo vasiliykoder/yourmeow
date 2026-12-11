@@ -19,9 +19,17 @@ pub enum Action {
     OpenFiles,
     NextProject,
     TogglePreview,
+    CommandPalette,
+    GlobalSearch,
+    BuildTheater,
+    DependencyGraph,
+    ThemeStudio,
+    ReleaseCenter,
+    SizeMap,
+    DeviceLab,
 }
 
-pub const ACTIONS: [Action; 14] = [
+pub const ACTIONS: [Action; 22] = [
     Action::Build,
     Action::Stop,
     Action::Save,
@@ -36,6 +44,14 @@ pub const ACTIONS: [Action; 14] = [
     Action::OpenFiles,
     Action::NextProject,
     Action::TogglePreview,
+    Action::CommandPalette,
+    Action::GlobalSearch,
+    Action::BuildTheater,
+    Action::DependencyGraph,
+    Action::ThemeStudio,
+    Action::ReleaseCenter,
+    Action::SizeMap,
+    Action::DeviceLab,
 ];
 
 // the command key is ctrl on linux and windows and cmd on macos, `Mod` in the file
@@ -68,6 +84,14 @@ impl Action {
             Action::OpenFiles => "open_files",
             Action::NextProject => "next_project",
             Action::TogglePreview => "toggle_preview",
+            Action::CommandPalette => "command_palette",
+            Action::GlobalSearch => "global_search",
+            Action::BuildTheater => "build_theater",
+            Action::DependencyGraph => "dependency_graph",
+            Action::ThemeStudio => "theme_studio",
+            Action::ReleaseCenter => "release_center",
+            Action::SizeMap => "size_map",
+            Action::DeviceLab => "device_lab",
         }
     }
 
@@ -87,6 +111,14 @@ impl Action {
             Action::OpenFiles => "Open files",
             Action::NextProject => "Switch to the next project",
             Action::TogglePreview => "Show a markdown file as a page or as text",
+            Action::CommandPalette => "Open the command palette",
+            Action::GlobalSearch => "Search every file in the project",
+            Action::BuildTheater => "Open the build theater",
+            Action::DependencyGraph => "Show what depends on what",
+            Action::ThemeStudio => "Open the theme studio",
+            Action::ReleaseCenter => "Open the release center",
+            Action::SizeMap => "Map the size of a build",
+            Action::DeviceLab => "Open the device lab",
         }
     }
 
@@ -106,12 +138,20 @@ impl Action {
             Action::OpenFiles => bind(true, true, false, Key::O),
             Action::NextProject => bind(true, true, false, Key::PageDown),
             Action::TogglePreview => bind(true, true, false, Key::M),
+            Action::CommandPalette => bind(true, false, false, Key::K),
+            Action::GlobalSearch => bind(true, true, false, Key::F),
+            Action::BuildTheater => bind(true, true, false, Key::B),
+            Action::DependencyGraph => bind(true, true, false, Key::G),
+            Action::ThemeStudio => bind(true, false, true, Key::T),
+            Action::ReleaseCenter => bind(true, false, true, Key::R),
+            Action::SizeMap => bind(true, false, true, Key::U),
+            Action::DeviceLab => bind(true, false, true, Key::D),
         }
     }
 
     // these work while a terminal has the keyboard, the rest belong to the program running there
     pub fn global(self) -> bool {
-        matches!(self, Action::ToggleTerminal | Action::OpenSettings)
+        matches!(self, Action::ToggleTerminal | Action::OpenSettings | Action::CommandPalette | Action::GlobalSearch)
     }
 
     fn from_id(id: &str) -> Option<Action> {

@@ -84,6 +84,75 @@ pub fn parse(text: &str, step: &str, root: &Path) -> Vec<Issue> {
     out
 }
 
+
+// what a person can do with a diagnostic, in the shortest sentence that is still useful. this is a
+// set of careful guesses, not a compiler: the file and line are always the thing to open first.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Hint {
+    Fix,
+    Check,
+    Wait,
+    Info,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct Advice {
+    pub hint: Hint,
+    pub title: String,
+    pub detail: String,
+}
+
+fn has(text: &str, needles: &[&str]) -> bool {
+    needles.iter().any(|n| text.contains(n))
+}
+
+pub fn advise(issue: &Issue) -> Advice {
+    let msg = issue.message.to_lowercase();
+    let (hint, title, detail) = if has(&msg, &["file not found", "no such file", "cannot find", "not found:"] ) {
+        (Hint::Fix, "A file or header is missing", "Check the path and the include folders. In meow.toml a header is found when its folder is in cflags, usually with -I include, and paths are relative to the project root.")
+    } else if has(&msg, &["undefined symbol", "undefined reference", "unresolved external"]) {
+        (Hint::Fix, "Something is declared but not linked", "Add the library or framework to ldflags, or name the target that provides it in needs. A symbol from a private header can also be missing from the slice.")
+    } else if has(&msg, &["duplicate symbol", "multiple definition"]) {
+        (Hint::Fix, "One symbol is defined twice", "The same source may be built into two targets or two slices. Keep one definition, or let the other target link to it with needs.")
+    } else if has(&msg, &["incompatible architecture", "armv7", "arm64", "building for", "wrong architecture"]) {
+        (Hint::Check, "A slice and a binary disagree", "Open meow.toml and compare slices with the file that was linked. A universal build needs both armv7 and arm64 objects; a thin prebuilt library only has the one it was made for.")
+    } else if has(&msg, &["framework not found", "library not found", "cannot open shared object", "-l"]) {
+        (Hint::Fix, "A framework or library is not there", "Add the framework or -l flag to ldflags, or install the SDK that carries it. On a device the library must also exist below /usr/lib.")
+    } else if has(&msg, &["signature", "codesign", "entitlement", "provision", "signing"]) {
+        (Hint::Check, "Signing is not accepted", "Check sign and entitlements in meow.toml. A package for a real phone needs a matching identity; a simulator or Brighton may not check the signature at all.")
+    } else if has(&msg, &["permission denied"]) {
+        (Hint::Fix, "A file cannot be read or written", "The path belongs to another user, is read-only, or the build folder is owned by root. A clean build in a folder you own usually fixes it.")
+    } else if has(&msg, &["no space left", "disk full"]) {
+        (Hint::Fix, "The disk is full", "Clean the build folder or the shared cache, then build again. A full disk also truncates a package that looked successful.")
+    } else if has(&msg, &["deprecated"]) {
+        (Hint::Info, "The API still works but is old", "The build succeeds. Replace the call when the deployment target no longer needs the old system, not before.")
+    } else if has(&msg, &["unused variable", "unused function", "unused parameter", "unused result"]) {
+        (Hint::Info, "A harmless warning", "The build succeeds. Remove the value or mark it used only when the code is settled; a warning is cheaper than a broken edit.")
+    } else if has(&msg, &["expected", "unexpected", "missing", "syntax"]) && issue.line > 0 {
+        (Hint::Fix, "Open the line above this one", "A syntax error often points one line past the real break, especially after a macro. Read the statement that ends before the reported line.")
+    } else if issue.line > 0 {
+        (Hint::Check, "Open the file at the reported line", "The message names the file and line. Read the code around it and the command that produced it in the build log.")
+    } else {
+        (Hint::Check, "Read the tool output around this line", "A line without a position is about the tool, the link, or the package rather than one source file. The build log shows the command just before it.")
+    };
+    Advice { hint, title: title.to_string(), detail: detail.to_string() }
+}
+
+// the first error is the one worth fixing: later ones are often its echoes
+pub fn first_error(issues: &[Issue]) -> Option<(usize, &Issue)> {
+    issues.iter().enumerate().find(|(_, i)| i.severity == Severity::Error).or_else(|| issues.iter().enumerate().next())
+}
+
+pub fn build_advice(issues: &[Issue]) -> Option<Advice> {
+    let (_, issue) = first_error(issues)?;
+    let mut advice = advise(issue);
+    let errors = issues.iter().filter(|i| i.severity == Severity::Error).count();
+    if errors > 1 {
+        advice.detail.push_str(&format!(" Fixing the first error often clears the other {}.", errors - 1));
+    }
+    Some(advice)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -146,5 +215,38 @@ mod tests {
         assert_eq!(split_location("clang"), None);
         assert_eq!(split_location("two words:3"), None);
         assert_eq!(split_location(":3:4"), None);
+    }
+
+    #[test]
+    fn a_missing_header_names_the_include_folder() {
+        let issue = Issue { severity: Severity::Error, file: Some(PathBuf::from("/p/a.m")), line: 3, column: 1, message: "'UIKit/UIKit.h' file not found".to_string(), step: "cc".to_string() };
+        let advice = advise(&issue);
+        assert_eq!(advice.hint, Hint::Fix);
+        assert!(advice.detail.contains("cflags"));
+    }
+
+    #[test]
+    fn a_linker_problem_points_at_needs_or_ldflags() {
+        let issue = Issue { severity: Severity::Error, file: None, line: 0, column: 0, message: "Undefined symbols for architecture arm64: _OBJC_CLASS_$_Foo".to_string(), step: "ld".to_string() };
+        let advice = advise(&issue);
+        assert!(advice.title.contains("not linked"));
+        assert!(advice.detail.contains("needs"));
+    }
+
+    #[test]
+    fn warnings_stay_calm() {
+        let issue = Issue { severity: Severity::Warning, file: Some(PathBuf::from("/p/a.c")), line: 9, column: 2, message: "unused variable 'x' [-Wunused-variable]".to_string(), step: "cc".to_string() };
+        assert_eq!(advise(&issue).hint, Hint::Info);
+    }
+
+    #[test]
+    fn the_first_error_leads_the_advice() {
+        let issues = vec![
+            Issue { severity: Severity::Warning, file: None, line: 0, column: 0, message: "unused".to_string(), step: "cc".to_string() },
+            Issue { severity: Severity::Error, file: None, line: 0, column: 0, message: "file not found".to_string(), step: "cc".to_string() },
+            Issue { severity: Severity::Error, file: None, line: 0, column: 0, message: "more".to_string(), step: "cc".to_string() },
+        ];
+        let advice = build_advice(&issues).unwrap();
+        assert!(advice.detail.contains("other 1"));
     }
 }

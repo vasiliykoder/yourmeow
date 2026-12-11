@@ -99,6 +99,28 @@ impl Project {
         }
     }
 
+    // every deb and ipa the config knows, with the path it writes. a path with an unknown
+    // variable is left out: the project cannot name the file either.
+    pub fn package_paths(&self) -> Vec<(Kind, String, PathBuf)> {
+        let mut out = Vec::new();
+        for kind in [Kind::Deb, Kind::Ipa] {
+            for name in self.names(kind) {
+                if let Ok(path) = self.package_output(kind, name) {
+                    out.push((kind, name.to_string(), path));
+                }
+            }
+        }
+        out
+    }
+
+    pub fn package_version(&self) -> Option<&str> {
+        self.cfg.package.as_ref().map(|p| p.version.as_str())
+    }
+
+    pub fn package_id(&self) -> Option<&str> {
+        self.cfg.package.as_ref().map(|p| p.id.as_str())
+    }
+
     pub fn kind_of(&self, name: &str) -> Option<Kind> {
         KINDS.into_iter().find(|&k| self.names(k).contains(&name))
     }

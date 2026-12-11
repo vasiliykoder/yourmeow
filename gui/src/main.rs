@@ -5,9 +5,11 @@ mod brighton;
 mod brighton_device;
 mod cellart;
 mod console;
+mod devicelab;
 mod diag;
 mod editor;
 mod gitstatus;
+mod graph;
 mod envvars;
 mod file_dialog;
 mod highlight;
@@ -19,18 +21,24 @@ mod material;
 mod motion;
 mod inspector;
 mod navigator;
+mod notify;
 mod overlay;
+mod palette;
 mod player;
 mod preview;
 mod project;
+mod release;
 mod runner;
 mod settings_view;
 mod shot;
+mod sizemap;
 mod svg;
 mod settings;
 mod locale;
 mod terminal;
+mod theater;
 mod theme;
+mod theme_studio;
 mod tint_editor;
 mod toolbar;
 #[cfg(test)]
@@ -40,6 +48,44 @@ mod widgets;
 mod workspace;
 
 use std::path::PathBuf;
+
+// the command line tool beside the shell, or on PATH: the internal pack and verify commands are run
+// with it, so a project with a deb or an ipa builds from the window too. this binary cannot run them.
+fn find_cli() -> Option<PathBuf> {
+    let current = std::env::current_exe().ok()?;
+    let suffix = std::env::consts::EXE_SUFFIX;
+    let names = [format!("yourmeow{suffix}"), format!("meow{suffix}")];
+    let accept = |candidate: PathBuf| -> Option<PathBuf> {
+        if candidate.is_file() && candidate != current {
+            Some(candidate)
+        } else {
+            None
+        }
+    };
+    if let Some(dir) = current.parent() {
+        for name in &names {
+            if let Some(found) = accept(dir.join(name)) {
+                return Some(found);
+            }
+        }
+        // a source tree: gui/target/release beside target/release in the repository root
+        for up in ["../../../target/release", "../../../target/debug"] {
+            for name in &names {
+                if let Some(found) = accept(dir.join(up).join(name)) {
+                    return Some(found);
+                }
+            }
+        }
+    }
+    for dir in std::env::split_paths(&std::env::var_os("PATH")?) {
+        for name in &names {
+            if let Some(found) = accept(dir.join(name)) {
+                return Some(found);
+            }
+        }
+    }
+    None
+}
 
 const USAGE: &str = "usage: yourmeow-gui [PROJECT [FILE[:LINE]]]
        yourmeow-gui [--brighton] [--project PROJECT]… [PROJECT [FILE[:LINE]]]
@@ -51,6 +97,12 @@ fn main() -> eframe::Result {
     let mut args: Vec<String> = std::env::args().skip(1).collect();
     if let Some(answered) = brighton::answer_password_prompt(&args) {
         std::process::exit(if answered { 0 } else { 1 });
+    }
+    // packaging runs the command line tool, never this window
+    if std::env::var_os("MEOW_SELF").is_none() {
+        if let Some(cli) = find_cli() {
+            std::env::set_var("MEOW_SELF", cli);
+        }
     }
     if matches!(args.as_slice(), [flag] if flag == "-V" || flag == "--version") {
         println!("yourmeow-gui v{}", meow::VERSION);

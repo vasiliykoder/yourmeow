@@ -400,7 +400,8 @@ impl App {
                         *act = Some(Act::Open(f.clone(), (issue.line > 0).then_some(issue.line)));
                     }
                 }
-                r.on_hover_text(&issue.message);
+                let advice = diag::advise(issue);
+                r.on_hover_text(format!("{}\n\n{}: {}", issue.message, advice.title, advice.detail));
             }
         }
     }

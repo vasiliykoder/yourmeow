@@ -1,19 +1,20 @@
 #!/bin/sh
 # Build a portable AppImage for the command line tool or the desktop editor.
 #
-# usage: scripts/package-appimage.sh BINARY cli|gui TAG ARCH
-#   BINARY  the executable to package
-#   cli     yourmeow, terminal application
-#   gui     yourmeow-gui, desktop application
-#   TAG     release tag, for example v3.0.4
-#   ARCH    x86_64 or aarch64
+# usage: scripts/package-appimage.sh BINARY cli|gui TAG ARCH [CLI_BINARY]
+#   BINARY      the executable to package
+#   cli         yourmeow, terminal application
+#   gui         yourmeow-gui, desktop application
+#   TAG         release tag, for example v3.1.0
+#   ARCH        x86_64 or aarch64
+#   CLI_BINARY  with gui: include the command line tool for packaging and verify
 #
 # APPIMAGETOOL must point at an appimagetool AppImage. the result is written to
 # dist/yourmeow[-gui]-TAG-linux-ARCH.AppImage.
 set -eu
 
-if [ "$#" -ne 4 ]; then
-    echo "usage: $0 BINARY cli|gui TAG ARCH" >&2
+if [ "$#" -lt 4 ] || [ "$#" -gt 5 ]; then
+    echo "usage: $0 BINARY cli|gui TAG ARCH [CLI_BINARY]" >&2
     exit 2
 fi
 
@@ -21,6 +22,7 @@ bin=$1
 kind=$2
 tag=$3
 arch=$4
+side=${5:-}
 tool=${APPIMAGETOOL:?set APPIMAGETOOL to an appimagetool AppImage}
 
 case "$kind" in
@@ -45,6 +47,12 @@ if [ "$kind" = cli ]; then
     ln -s "$name" "$appdir/usr/bin/meow"
 else
     ln -s "$name" "$appdir/usr/bin/meow-gui"
+    # the window runs its packaging and verify commands with this tool
+    if [ -n "$side" ]; then
+        cp "$side" "$appdir/usr/bin/yourmeow"
+        chmod 0755 "$appdir/usr/bin/yourmeow"
+        ln -s yourmeow "$appdir/usr/bin/meow"
+    fi
 fi
 
 cp "gui/packaging/icons/meow-256.png" "$appdir/$name.png"

@@ -109,6 +109,18 @@ pub struct BuildState {
     pub began: Option<Instant>,
     pub result: Option<Outcome>,
     pub cancel: Arc<AtomicBool>,
+    // for the build theater: when each step started, how far into the build that was, and how long it took
+    pub started: Vec<Option<Instant>>,
+    pub offsets: Vec<Option<f32>>,
+    pub times: Vec<Option<f32>>,
+    // whether each step of the last build ran, was reused, or failed
+    pub ran: Vec<Option<bool>>,
+    pub failed: Vec<bool>,
+    pub cached: usize,
+    pub built: usize,
+    pub fresh: usize,
+    // the newest finish, so the title can carry it until the next build
+    pub finished: Option<Instant>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -237,6 +249,14 @@ pub struct App {
     pub show_about: bool,
     pub settings_tab: usize,
     pub settings_query: String,
+    // the power tools of 3.1
+    pub palette: crate::palette::Palette,
+    pub theater: crate::theater::Theater,
+    pub graph: crate::graph::Graph,
+    pub studio: crate::theme_studio::Studio,
+    pub sizemap: crate::sizemap::SizeMap,
+    pub release: crate::release::Release,
+    pub device_lab: crate::devicelab::DeviceLab,
     pub langs: LangIcons,
     pub shot: Option<crate::shot::Shot>,
     pub hex_input: String,
@@ -291,6 +311,13 @@ impl App {
             show_about: false,
             settings_tab: 0,
             settings_query: String::new(),
+            palette: crate::palette::Palette::default(),
+            theater: crate::theater::Theater::default(),
+            graph: crate::graph::Graph::default(),
+            studio: crate::theme_studio::Studio::default(),
+            sizemap: crate::sizemap::SizeMap::default(),
+            release: crate::release::Release::default(),
+            device_lab: crate::devicelab::DeviceLab::default(),
             langs: LangIcons::load(ctx),
             shot: crate::shot::Shot::from_env(),
             settings_file,
@@ -635,6 +662,10 @@ impl App {
         self.work.build.began = Some(Instant::now());
         self.work.build.result = None;
         self.work.build.cancel = Arc::new(AtomicBool::new(false));
+        self.work.build.cached = 0;
+        self.work.build.built = 0;
+        self.work.build.fresh = 0;
+        self.work.build.finished = None;
         // compiler issues belong to the run that made them, the plan error stays until a plan reads
         self.work.issues.retain(|i| i.step == PLAN_STEP);
         if self.settings.clear_log_on_build {
@@ -644,6 +675,11 @@ impl App {
         self.log_line(LogKind::Info, format!("build {}", name));
         let n = self.work.plan.view.as_ref().map_or(0, |v| v.steps.len());
         self.work.plan.states = vec![StepState::Idle; n];
+        self.work.build.started = vec![None; n];
+        self.work.build.offsets = vec![None; n];
+        self.work.build.times = vec![None; n];
+        self.work.build.ran = vec![None; n];
+        self.work.build.failed = vec![false; n];
         if self.settings.open_log_on_build {
             self.work.show_console = true;
             self.work.bottom_tab = BottomTab::Log;
@@ -891,6 +927,15 @@ impl App {
             Event::Total(n) => self.work.build.total = n,
             Event::Step { id, label } => {
                 self.work.build.active.push((id, label.clone()));
+                let now = Instant::now();
+                if let Some(started) = self.work.build.started.get_mut(id) {
+                    *started = Some(now);
+                }
+                if let Some(began) = self.work.build.began {
+                    if let Some(offset) = self.work.build.offsets.get_mut(id) {
+                        *offset = Some(now.duration_since(began).as_secs_f32());
+                    }
+                }
                 if let Some(s) = self.work.plan.states.get_mut(id) {
                     *s = StepState::Running;
                 }
@@ -899,12 +944,39 @@ impl App {
             Event::Finished { id, ran } => {
                 self.work.build.active.retain(|(i, _)| *i != id);
                 self.work.build.done += 1;
+                if let Some(started) = self.work.build.started.get_mut(id).and_then(Option::take) {
+                    if let Some(time) = self.work.build.times.get_mut(id) {
+                        *time = Some(started.elapsed().as_secs_f32());
+                    }
+                }
+                if let Some(slot) = self.work.build.ran.get_mut(id) {
+                    *slot = Some(ran);
+                }
+                if let Some(failed) = self.work.build.failed.get_mut(id) {
+                    *failed = false;
+                }
+                if ran {
+                    self.work.build.built += 1;
+                } else {
+                    self.work.build.fresh += 1;
+                }
                 if let Some(s) = self.work.plan.states.get_mut(id) {
                     *s = if ran { StepState::Built } else { StepState::Fresh };
                 }
             }
             Event::Aborted(id) => {
                 self.work.build.active.retain(|(i, _)| *i != id);
+                if let Some(started) = self.work.build.started.get_mut(id).and_then(Option::take) {
+                    if let Some(time) = self.work.build.times.get_mut(id) {
+                        *time = Some(started.elapsed().as_secs_f32());
+                    }
+                }
+                if let Some(slot) = self.work.build.ran.get_mut(id) {
+                    *slot = Some(false);
+                }
+                if let Some(failed) = self.work.build.failed.get_mut(id) {
+                    *failed = true;
+                }
                 if let Some(s) = self.work.plan.states.get_mut(id) {
                     *s = StepState::Failed;
                 }
@@ -926,6 +998,9 @@ impl App {
             }
             Event::Summary { built, fresh, cached } => {
                 let from_cache = if cached > 0 { format!(", {} from cache", cached) } else { String::new() };
+                self.work.build.cached = cached;
+                self.work.build.built = built;
+                self.work.build.fresh = fresh;
                 self.log_line(LogKind::Success, format!("built {}{}, fresh {}", built, from_cache, fresh));
             }
             Event::Done(result) => {
@@ -946,6 +1021,12 @@ impl App {
                     self.work.nav_tab = NavTab::Issues;
                     self.work.show_nav = true;
                 }
+                self.work.build.finished = Some(Instant::now());
+                let scheme = self.work.scheme.name.clone().unwrap_or_else(|| "the project".to_string());
+                let (errors, warnings) = self.issue_counts();
+                let (ok, stopped) = (outcome.ok, outcome.stopped);
+                // the alert is sent here, after the counters and the outcome are final
+                crate::notify::finished(ctx, &self.settings, &scheme, ok, stopped, errors, warnings, secs);
                 self.work.build.result = Some(outcome);
                 self.refresh_plan(ctx);
             }
@@ -1000,6 +1081,30 @@ impl App {
                     md.on = !md.on;
                 }
             }
+            Action::CommandPalette => self.palette.toggle(),
+            Action::GlobalSearch => self.palette.search(),
+            Action::BuildTheater => {
+                self.theater.open = true;
+                self.theater.selected = None;
+            }
+            Action::DependencyGraph => {
+                self.graph.open = true;
+                self.graph.selected = None;
+                self.graph.fitted = false;
+                self.graph.zoom = 1.0;
+                self.graph.pan = egui::Vec2::ZERO;
+            }
+            Action::ThemeStudio => self.studio.begin(self.settings.appearance),
+            Action::ReleaseCenter => {
+                if let Some(project) = &self.work.project {
+                    self.release.begin(project);
+                }
+            }
+            Action::SizeMap => {
+                self.sizemap.open = true;
+                self.sizemap.scanned = None;
+            }
+            Action::DeviceLab => self.device_lab.open = true,
         }
     }
 
@@ -1024,9 +1129,16 @@ impl App {
     }
 
     pub fn window_title(&mut self, ctx: &egui::Context) {
+        // a finished build leaves a mark in the window title and the task switcher until the next one
+        let mark = match &self.work.build.result {
+            Some(o) if self.work.build.finished.is_some_and(|t| t.elapsed() < Duration::from_secs(90)) => {
+                Some(if o.ok { "\u{2713} " } else if o.stopped { "\u{25a0} " } else { "\u{2717} " })
+            }
+            _ => None,
+        };
         let title = match &self.work.project {
-            Some(p) => format!("{} \u{2014} yourmeow", p.name()),
-            None => "yourmeow".to_string(),
+            Some(p) => format!("{}{} \u{2014} yourmeow", mark.unwrap_or(""), p.name()),
+            None => format!("{}yourmeow", mark.unwrap_or("")),
         };
         if title != self.title {
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(title.clone()));
@@ -1130,6 +1242,13 @@ impl eframe::App for App {
         self.open_file_dialog(&ctx);
         self.settings_dialog(&ctx);
         self.about_dialog(&ctx);
+        self.build_theater(&ctx);
+        self.dependency_graph(&ctx);
+        self.theme_studio(&ctx);
+        self.size_map(&ctx);
+        self.release_center(&ctx);
+        self.device_lab(&ctx);
+        self.command_palette(&ctx);
         self.drive_shot(&ctx);
     }
 }

@@ -67,6 +67,9 @@ enum Item {
     ClearLog,
     OpenLog,
     FocusIssues,
+    NotifyOnBuild,
+    NotifySound,
+    ThemeStudio,
     Env,
     Keys,
     ReopenLast,
@@ -125,6 +128,9 @@ const ITEMS: &[Meta] = &[
     meta(Item::ClearLog, Cat::Build, "Clear the log before a build", "Start the build log empty each time. Off keeps the lines of earlier builds.", "history output"),
     meta(Item::OpenLog, Cat::Build, "Show the log when a build starts", "Open the build log in the bottom panel as soon as a build runs.", "panel console output"),
     meta(Item::FocusIssues, Cat::Build, "Show the issues when a build fails", "Switch the navigator to the issue list after a build that ended with errors.", "errors navigator"),
+    meta(Item::NotifyOnBuild, Cat::Build, "Notify when a build ends", "A desktop notification when a build succeeds, fails or is stopped, even while another window has the focus.", "notification alert desktop toast background"),
+    meta(Item::NotifySound, Cat::Build, "Play a sound with the notification", "A bell or a system sound with the notification, for the builds that take minutes.", "sound bell audio alert"),
+    meta(Item::ThemeStudio, Cat::Appearance, "Theme Studio", "Shape the accent, the design and the corners on one page, with a live preview, and save the result as a theme file.", "theme studio editor accent palette design save load"),
     meta(Item::Env, Cat::Environment, "Environment variables", "Set for every build, plan and clean of this window and for terminals opened after the change. THEOS, the MEOW_ paths and the like go here. SHELL chooses the shell of new terminals. A row with no value is not applied.", "env export path theos toolchain sdk token key api agent shell"),
     meta(Item::Keys, Cat::Keyboard, "Keyboard shortcuts", "Click a shortcut and press the new keys. A shortcut needs the command key or a function key. Esc cancels.", "keybindings hotkeys bindings rebind"),
     meta(Item::BrightonDeviceScale, Cat::Brighton, "Device scale", "100% fits the device to the panel. Lower values leave more space around it.", "emulator phone size zoom display screen размер масштаб телефон"),
@@ -144,6 +150,7 @@ fn matches(m: &Meta, query: &str) -> bool {
 // the lists and the state that live next to the settings and are edited with them
 struct Extra<'a> {
     env: &'a mut Vec<EnvVar>,
+    studio: &'a mut bool,
     inherited: &'a dyn Fn(&str) -> Option<String>,
     keys: &'a mut Keymap,
     recording: &'a mut Option<Action>,
@@ -308,6 +315,14 @@ fn control(ui: &mut Ui, item: Item, s: &mut Settings, hex: &mut String, x: &mut 
         Item::ClearLog => toggle(ui, &mut s.clear_log_on_build).changed(),
         Item::OpenLog => toggle(ui, &mut s.open_log_on_build).changed(),
         Item::FocusIssues => toggle(ui, &mut s.focus_issues_on_failure).changed(),
+        Item::NotifyOnBuild => toggle(ui, &mut s.notify_on_build).changed(),
+        Item::NotifySound => toggle(ui, &mut s.notify_sound).changed(),
+        Item::ThemeStudio => {
+            if ui.add(egui::Button::new(RichText::new("Open Theme Studio").size(12.0)).corner_radius(CornerRadius::same(crate::theme::radius(9)))).clicked() {
+                *x.studio = true;
+            }
+            false
+        }
         Item::Env => env_editor(ui, x.env, x.inherited),
         Item::Keys => keys_editor(ui, x.keys, x.recording, x.message),
         Item::BrightonSource => path_picker(ui, &mut s.brighton.source, "Automatic", "Choose Brighton Checkout", true),
@@ -561,6 +576,7 @@ impl App {
         let mut query = std::mem::take(&mut self.settings_query);
         let mut close = false;
         let mut restore = false;
+        let mut open_studio = false;
         let path = crate::settings::file().map(|f| f.display().to_string()).unwrap_or_default();
 
         let modal = crate::overlay::show(ctx, Id::unique("meow-settings"), 20, |ui| {
@@ -626,7 +642,7 @@ impl App {
                         ui.set_width(ui.available_width());
                         let searching = !query.trim().is_empty();
                         let mut any = false;
-                        let mut extra = Extra { env: &mut env_edit, inherited: &inherited, keys: &mut keys_edit, recording: &mut recording, message: &message };
+                        let mut extra = Extra { env: &mut env_edit, studio: &mut open_studio, inherited: &inherited, keys: &mut keys_edit, recording: &mut recording, message: &message };
                         for (i, (cat, name, _)) in CATS.iter().enumerate() {
                             if !searching && tab != i {
                                 continue;
@@ -704,6 +720,10 @@ impl App {
         self.settings_query = query;
         if edited != self.settings {
             self.apply_settings(ctx, edited);
+        }
+        if open_studio {
+            self.show_settings = false;
+            self.studio.begin(self.settings.appearance);
         }
     }
 }
